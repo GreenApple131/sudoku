@@ -211,6 +211,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Cancel'**
   String get cancel;
+
+  /// Statistics: number of games started on a level.
+  ///
+  /// In en, this message translates to:
+  /// **'Started'**
+  String get statsStarted;
+
+  /// Statistics: number of games solved on a level.
+  ///
+  /// In en, this message translates to:
+  /// **'Completed'**
+  String get statsCompleted;
+
+  /// Statistics: shortest solving time on a level.
+  ///
+  /// In en, this message translates to:
+  /// **'Best time'**
+  String get statsBestTime;
+
+  /// Statistics: mean solving time on a level.
+  ///
+  /// In en, this message translates to:
+  /// **'Average time'**
+  String get statsAverageTime;
 }
 
 class _AppLocalizationsDelegate

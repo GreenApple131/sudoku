@@ -9,6 +9,7 @@ import 'package:sudoku/features/game/widgets/board.dart';
 import 'package:sudoku/features/game/widgets/game_timer.dart';
 import 'package:sudoku/features/game/widgets/number_pad.dart';
 import 'package:sudoku/features/game/widgets/victory_dialog.dart';
+import 'package:sudoku/features/stats/stats_store.dart';
 import 'package:sudoku/l10n/app_localizations.dart';
 import 'package:sudoku/l10n/difficulty_label.dart';
 
@@ -55,6 +56,7 @@ class _GameView extends StatefulWidget {
 class _GameViewState extends State<_GameView> {
   late final GameController _controller = context.read<GameController>();
   late final SavedGameStore _savedGames = context.read<SavedGameStore>();
+  late final StatsStore _stats = context.read<StatsStore>();
   late final AppLifecycleListener _lifecycle;
   bool _victoryShown = false;
   int? _savedRevision;
@@ -102,6 +104,9 @@ class _GameViewState extends State<_GameView> {
     if (_victoryShown) return;
     _victoryShown = true;
     _savedGames.clear().ignore();
+    _stats
+        .recordWin(_controller.game.puzzle.difficulty, _controller.elapsed)
+        .ignore();
     showDialog<void>(
       context: context,
       builder: (dialogContext) => VictoryDialog(

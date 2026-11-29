@@ -67,4 +67,16 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get cancel => 'Скасувати';
+
+  @override
+  String get statsStarted => 'Розпочато';
+
+  @override
+  String get statsCompleted => 'Завершено';
+
+  @override
+  String get statsBestTime => 'Найкращий час';
+
+  @override
+  String get statsAverageTime => 'Середній час';
 }

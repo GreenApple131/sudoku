@@ -7,6 +7,7 @@ import 'package:sudoku/core/sudoku/generator.dart';
 import 'package:sudoku/features/game/game.dart';
 import 'package:sudoku/features/game/game_screen.dart';
 import 'package:sudoku/features/game/saved_game_store.dart';
+import 'package:sudoku/features/stats/stats_store.dart';
 import 'package:sudoku/l10n/app_localizations.dart';
 import 'package:sudoku/l10n/difficulty_label.dart';
 
@@ -34,6 +35,7 @@ Future<void> startNewGame(BuildContext context, {bool replace = false}) async {
   if (difficulty == null || !context.mounted) return;
 
   final puzzle = Generator.generate(difficulty, seed: _seeds.nextInt(1 << 32));
+  context.read<StatsStore>().recordStart(difficulty).ignore();
   final route = MaterialPageRoute<void>(
     builder: (_) => GameScreen(game: Game.start(puzzle)),
   );

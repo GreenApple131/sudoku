@@ -67,4 +67,16 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get cancel => 'Cancel';
+
+  @override
+  String get statsStarted => 'Started';
+
+  @override
+  String get statsCompleted => 'Completed';
+
+  @override
+  String get statsBestTime => 'Best time';
+
+  @override
+  String get statsAverageTime => 'Average time';
 }

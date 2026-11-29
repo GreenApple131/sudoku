@@ -81,5 +81,21 @@
   "cancel": "Cancel",
   "@cancel": {
     "description": "Button that closes a dialog without doing anything."
+  },
+  "statsStarted": "Started",
+  "@statsStarted": {
+    "description": "Statistics: number of games started on a level."
+  },
+  "statsCompleted": "Completed",
+  "@statsCompleted": {
+    "description": "Statistics: number of games solved on a level."
+  },
+  "statsBestTime": "Best time",
+  "@statsBestTime": {
+    "description": "Statistics: shortest solving time on a level."
+  },
+  "statsAverageTime": "Average time",
+  "@statsAverageTime": {
+    "description": "Statistics: mean solving time on a level."
   }
 }

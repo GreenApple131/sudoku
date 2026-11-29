@@ -18,5 +18,9 @@
   "continueGame": "Продовжити",
   "replaceGameTitle": "Почати нову гру?",
   "replaceGameMessage": "Незавершену гру буде втрачено.",
-  "cancel": "Скасувати"
+  "cancel": "Скасувати",
+  "statsStarted": "Розпочато",
+  "statsCompleted": "Завершено",
+  "statsBestTime": "Найкращий час",
+  "statsAverageTime": "Середній час"
 }

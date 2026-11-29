@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 import 'package:sudoku/features/game/saved_game_store.dart';
 import 'package:sudoku/features/home/home_screen.dart';
+import 'package:sudoku/features/stats/stats_store.dart';
 import 'package:sudoku/l10n/app_localizations.dart';
 import 'package:sudoku/services/key_value_store.dart';
 import 'package:sudoku/theme/app_theme.dart';
@@ -43,7 +44,10 @@ class AppProviders extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return MultiProvider(
-      providers: [ChangeNotifierProvider(create: (_) => SavedGameStore(store))],
+      providers: [
+        ChangeNotifierProvider(create: (_) => SavedGameStore(store)),
+        ChangeNotifierProvider(create: (_) => StatsStore(store)),
+      ],
       child: child,
     );
   }
