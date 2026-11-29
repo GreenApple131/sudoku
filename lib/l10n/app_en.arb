@@ -65,5 +65,21 @@
         "example": "12:34"
       }
     }
+  },
+  "continueGame": "Continue",
+  "@continueGame": {
+    "description": "Home screen button that resumes the unfinished game."
+  },
+  "replaceGameTitle": "Start a new game?",
+  "@replaceGameTitle": {
+    "description": "Title of the dialog shown before an unfinished game is replaced."
+  },
+  "replaceGameMessage": "Your unfinished game will be lost.",
+  "@replaceGameMessage": {
+    "description": "Message of the dialog shown before an unfinished game is replaced."
+  },
+  "cancel": "Cancel",
+  "@cancel": {
+    "description": "Button that closes a dialog without doing anything."
   }
 }

@@ -40,6 +40,11 @@ void main() {
       for (final MapEntry(key: difficulty, value: label) in labels.entries) {
         await tester.tap(find.text('New game'));
         await tester.pumpAndSettle();
+        // After the first game, the unfinished one must be replaced.
+        if (difficulty != Difficulty.easy) {
+          await tester.tap(find.byKey(const ValueKey('replace-confirm')));
+          await tester.pumpAndSettle();
+        }
         await tester.tap(find.text(label));
         await tester.pumpAndSettle();
 

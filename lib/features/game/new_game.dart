@@ -1,10 +1,12 @@
 import 'dart:math';
 
 import 'package:material_ui/material_ui.dart';
+import 'package:provider/provider.dart';
 import 'package:sudoku/core/sudoku/difficulty.dart';
 import 'package:sudoku/core/sudoku/generator.dart';
 import 'package:sudoku/features/game/game.dart';
 import 'package:sudoku/features/game/game_screen.dart';
+import 'package:sudoku/features/game/saved_game_store.dart';
 import 'package:sudoku/l10n/app_localizations.dart';
 import 'package:sudoku/l10n/difficulty_label.dart';
 
@@ -12,9 +14,18 @@ final Random _seeds = Random();
 
 /// Asks for a difficulty and opens a new game of it.
 ///
-/// With [replace], the new game replaces the current route (used from a
-/// finished game) instead of being pushed on top of it.
+/// If an unfinished game is saved, first asks whether to replace it. With
+/// [replace], the new game replaces the current route (used from a finished
+/// game) instead of being pushed on top of it.
 Future<void> startNewGame(BuildContext context, {bool replace = false}) async {
+  if (context.read<SavedGameStore>().hasSavedGame) {
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (_) => const ReplaceGameDialog(),
+    );
+    if (confirmed != true || !context.mounted) return;
+  }
+
   final difficulty = await showModalBottomSheet<Difficulty>(
     context: context,
     showDragHandle: true,
@@ -28,6 +39,32 @@ Future<void> startNewGame(BuildContext context, {bool replace = false}) async {
   );
   final navigator = Navigator.of(context);
   await (replace ? navigator.pushReplacement(route) : navigator.push(route));
+}
+
+/// Asks whether to drop the unfinished game; pops `true` to confirm.
+class ReplaceGameDialog extends StatelessWidget {
+  const ReplaceGameDialog({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    return AlertDialog(
+      title: Text(l10n.replaceGameTitle),
+      content: Text(l10n.replaceGameMessage),
+      actions: [
+        TextButton(
+          key: const ValueKey('replace-cancel'),
+          onPressed: () => Navigator.of(context).pop(false),
+          child: Text(l10n.cancel),
+        ),
+        FilledButton(
+          key: const ValueKey('replace-confirm'),
+          onPressed: () => Navigator.of(context).pop(true),
+          child: Text(l10n.newGame),
+        ),
+      ],
+    );
+  }
 }
 
 /// Bottom sheet listing the difficulty levels; pops the chosen one.

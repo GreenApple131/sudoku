@@ -187,6 +187,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Time: {time}'**
   String solvedTime(String time);
+
+  /// Home screen button that resumes the unfinished game.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue'**
+  String get continueGame;
+
+  /// Title of the dialog shown before an unfinished game is replaced.
+  ///
+  /// In en, this message translates to:
+  /// **'Start a new game?'**
+  String get replaceGameTitle;
+
+  /// Message of the dialog shown before an unfinished game is replaced.
+  ///
+  /// In en, this message translates to:
+  /// **'Your unfinished game will be lost.'**
+  String get replaceGameMessage;
+
+  /// Button that closes a dialog without doing anything.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel'**
+  String get cancel;
 }
 
 class _AppLocalizationsDelegate

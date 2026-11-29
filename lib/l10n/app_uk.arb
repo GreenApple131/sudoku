@@ -14,5 +14,9 @@
   "notes": "Нотатки",
   "hint": "Підказка",
   "solvedTitle": "Розв'язано!",
-  "solvedTime": "Час: {time}"
+  "solvedTime": "Час: {time}",
+  "continueGame": "Продовжити",
+  "replaceGameTitle": "Почати нову гру?",
+  "replaceGameMessage": "Незавершену гру буде втрачено.",
+  "cancel": "Скасувати"
 }

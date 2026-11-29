@@ -55,4 +55,16 @@ class AppLocalizationsEn extends AppLocalizations {
   String solvedTime(String time) {
     return 'Time: $time';
   }
+
+  @override
+  String get continueGame => 'Continue';
+
+  @override
+  String get replaceGameTitle => 'Start a new game?';
+
+  @override
+  String get replaceGameMessage => 'Your unfinished game will be lost.';
+
+  @override
+  String get cancel => 'Cancel';
 }
