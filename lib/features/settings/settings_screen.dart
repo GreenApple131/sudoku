@@ -1,4 +1,6 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:provider/provider.dart';
+import 'package:sudoku/features/settings/settings_controller.dart';
 import 'package:sudoku/l10n/app_localizations.dart';
 
 class SettingsScreen extends StatelessWidget {
@@ -6,9 +8,87 @@ class SettingsScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final settings = context.watch<SettingsController>();
     return Scaffold(
-      appBar: AppBar(title: Text(AppLocalizations.of(context).settings)),
-      body: const SizedBox.expand(),
+      appBar: AppBar(title: Text(l10n.settings)),
+      body: SafeArea(
+        child: ListView(
+          children: [
+            _SectionTitle(l10n.settingsTheme),
+            RadioGroup<ThemeMode>(
+              groupValue: settings.themeMode,
+              onChanged: (value) {
+                if (value != null) settings.setThemeMode(value);
+              },
+              child: Column(
+                children: [
+                  for (final (mode, label) in [
+                    (ThemeMode.system, l10n.settingsFollowSystem),
+                    (ThemeMode.light, l10n.settingsThemeLight),
+                    (ThemeMode.dark, l10n.settingsThemeDark),
+                  ])
+                    RadioListTile<ThemeMode>(
+                      key: ValueKey('theme-${mode.name}'),
+                      value: mode,
+                      title: Text(label),
+                    ),
+                ],
+              ),
+            ),
+            _SectionTitle(l10n.settingsLanguage),
+            RadioGroup<AppLanguage>(
+              groupValue: settings.language,
+              onChanged: (value) {
+                if (value != null) settings.setLanguage(value);
+              },
+              child: Column(
+                children: [
+                  for (final (language, label) in [
+                    (AppLanguage.system, l10n.settingsFollowSystem),
+                    // Language names are written in their own language.
+                    (AppLanguage.uk, 'Українська'),
+                    (AppLanguage.en, 'English'),
+                  ])
+                    RadioListTile<AppLanguage>(
+                      key: ValueKey('language-${language.name}'),
+                      value: language,
+                      title: Text(label),
+                    ),
+                ],
+              ),
+            ),
+            const Divider(height: 32),
+            SwitchListTile(
+              key: const ValueKey('show-errors'),
+              title: Text(l10n.settingsShowErrors),
+              subtitle: Text(l10n.settingsShowErrorsDescription),
+              value: settings.showErrors,
+              onChanged: settings.setShowErrors,
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _SectionTitle extends StatelessWidget {
+  const _SectionTitle(this.text);
+
+  final String text;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 16, 16, 4),
+      child: Text(
+        text,
+        style: theme.textTheme.titleSmall?.copyWith(
+          color: theme.colorScheme.primary,
+        ),
+      ),
     );
   }
 }

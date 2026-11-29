@@ -9,6 +9,7 @@ import 'package:sudoku/features/game/widgets/board.dart';
 import 'package:sudoku/features/game/widgets/game_timer.dart';
 import 'package:sudoku/features/game/widgets/number_pad.dart';
 import 'package:sudoku/features/game/widgets/victory_dialog.dart';
+import 'package:sudoku/features/settings/settings_controller.dart';
 import 'package:sudoku/features/stats/stats_store.dart';
 import 'package:sudoku/l10n/app_localizations.dart';
 import 'package:sudoku/l10n/difficulty_label.dart';
@@ -19,7 +20,6 @@ class GameScreen extends StatelessWidget {
   const GameScreen({
     required this.game,
     this.elapsed = Duration.zero,
-    this.showErrors = true,
     this.clock,
     super.key,
   });
@@ -29,9 +29,6 @@ class GameScreen extends StatelessWidget {
   /// Time already played, for a restored game.
   final Duration elapsed;
 
-  /// Whether wrong digits are marked on the board.
-  final bool showErrors;
-
   /// Time source for the timer; tests replace it.
   final Clock? clock;
 
@@ -39,15 +36,13 @@ class GameScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     return ChangeNotifierProvider(
       create: (_) => GameController(game, clock: clock, elapsed: elapsed),
-      child: _GameView(showErrors: showErrors),
+      child: const _GameView(),
     );
   }
 }
 
 class _GameView extends StatefulWidget {
-  const _GameView({required this.showErrors});
-
-  final bool showErrors;
+  const _GameView();
 
   @override
   State<_GameView> createState() => _GameViewState();
@@ -132,6 +127,9 @@ class _GameViewState extends State<_GameView> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
+    final showErrors = context.select<SettingsController, bool>(
+      (settings) => settings.showErrors,
+    );
     return Scaffold(
       appBar: AppBar(
         title: Text(_controller.game.puzzle.difficulty.label(l10n)),
@@ -145,7 +143,7 @@ class _GameViewState extends State<_GameView> {
             Expanded(
               child: Padding(
                 padding: const EdgeInsets.all(8),
-                child: Center(child: Board(showErrors: widget.showErrors)),
+                child: Center(child: Board(showErrors: showErrors)),
               ),
             ),
             const Padding(

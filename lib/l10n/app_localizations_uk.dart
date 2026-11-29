@@ -79,4 +79,26 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get statsAverageTime => 'Середній час';
+
+  @override
+  String get settingsTheme => 'Тема';
+
+  @override
+  String get settingsThemeLight => 'Світла';
+
+  @override
+  String get settingsThemeDark => 'Темна';
+
+  @override
+  String get settingsFollowSystem => 'Як у системі';
+
+  @override
+  String get settingsLanguage => 'Мова';
+
+  @override
+  String get settingsShowErrors => 'Показувати помилки';
+
+  @override
+  String get settingsShowErrorsDescription =>
+      'Неправильні цифри позначаються червоним';
 }

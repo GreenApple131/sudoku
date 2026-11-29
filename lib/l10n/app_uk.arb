@@ -22,5 +22,12 @@
   "statsStarted": "Розпочато",
   "statsCompleted": "Завершено",
   "statsBestTime": "Найкращий час",
-  "statsAverageTime": "Середній час"
+  "statsAverageTime": "Середній час",
+  "settingsTheme": "Тема",
+  "settingsThemeLight": "Світла",
+  "settingsThemeDark": "Темна",
+  "settingsFollowSystem": "Як у системі",
+  "settingsLanguage": "Мова",
+  "settingsShowErrors": "Показувати помилки",
+  "settingsShowErrorsDescription": "Неправильні цифри позначаються червоним"
 }

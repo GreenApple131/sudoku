@@ -235,6 +235,48 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Average time'**
   String get statsAverageTime;
+
+  /// Settings section for light or dark appearance.
+  ///
+  /// In en, this message translates to:
+  /// **'Theme'**
+  String get settingsTheme;
+
+  /// Theme option.
+  ///
+  /// In en, this message translates to:
+  /// **'Light'**
+  String get settingsThemeLight;
+
+  /// Theme option.
+  ///
+  /// In en, this message translates to:
+  /// **'Dark'**
+  String get settingsThemeDark;
+
+  /// Theme or language option that follows the device setting.
+  ///
+  /// In en, this message translates to:
+  /// **'Same as system'**
+  String get settingsFollowSystem;
+
+  /// Settings section for the interface language.
+  ///
+  /// In en, this message translates to:
+  /// **'Language'**
+  String get settingsLanguage;
+
+  /// Setting that marks wrong digits on the board.
+  ///
+  /// In en, this message translates to:
+  /// **'Show mistakes'**
+  String get settingsShowErrors;
+
+  /// Explanation under the show mistakes setting.
+  ///
+  /// In en, this message translates to:
+  /// **'Wrong digits are marked in red'**
+  String get settingsShowErrorsDescription;
 }
 
 class _AppLocalizationsDelegate

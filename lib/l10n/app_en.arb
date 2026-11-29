@@ -97,5 +97,33 @@
   "statsAverageTime": "Average time",
   "@statsAverageTime": {
     "description": "Statistics: mean solving time on a level."
+  },
+  "settingsTheme": "Theme",
+  "@settingsTheme": {
+    "description": "Settings section for light or dark appearance."
+  },
+  "settingsThemeLight": "Light",
+  "@settingsThemeLight": {
+    "description": "Theme option."
+  },
+  "settingsThemeDark": "Dark",
+  "@settingsThemeDark": {
+    "description": "Theme option."
+  },
+  "settingsFollowSystem": "Same as system",
+  "@settingsFollowSystem": {
+    "description": "Theme or language option that follows the device setting."
+  },
+  "settingsLanguage": "Language",
+  "@settingsLanguage": {
+    "description": "Settings section for the interface language."
+  },
+  "settingsShowErrors": "Show mistakes",
+  "@settingsShowErrors": {
+    "description": "Setting that marks wrong digits on the board."
+  },
+  "settingsShowErrorsDescription": "Wrong digits are marked in red",
+  "@settingsShowErrorsDescription": {
+    "description": "Explanation under the show mistakes setting."
   }
 }

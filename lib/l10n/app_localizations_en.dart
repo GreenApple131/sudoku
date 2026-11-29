@@ -79,4 +79,25 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get statsAverageTime => 'Average time';
+
+  @override
+  String get settingsTheme => 'Theme';
+
+  @override
+  String get settingsThemeLight => 'Light';
+
+  @override
+  String get settingsThemeDark => 'Dark';
+
+  @override
+  String get settingsFollowSystem => 'Same as system';
+
+  @override
+  String get settingsLanguage => 'Language';
+
+  @override
+  String get settingsShowErrors => 'Show mistakes';
+
+  @override
+  String get settingsShowErrorsDescription => 'Wrong digits are marked in red';
 }

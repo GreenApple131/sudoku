@@ -5,11 +5,14 @@ import 'package:sudoku/core/sudoku/puzzle.dart';
 import 'package:sudoku/features/game/game.dart';
 import 'package:sudoku/features/game/game_controller.dart';
 import 'package:sudoku/features/game/game_screen.dart';
+import 'package:sudoku/features/settings/settings_controller.dart';
 import 'package:sudoku/l10n/app_localizations.dart';
 import 'package:sudoku/services/key_value_store.dart';
 import 'package:sudoku/theme/app_theme.dart';
 
 /// Pumps a [GameScreen] for [puzzle] inside a localized app.
+///
+/// [showErrors] is applied through the settings, as the user would.
 Future<void> pumpGame(
   WidgetTester tester,
   Puzzle puzzle, {
@@ -20,9 +23,11 @@ Future<void> pumpGame(
 }) async {
   tester.view.physicalSize = size * tester.view.devicePixelRatio;
   addTearDown(tester.view.resetPhysicalSize);
+  final storage = store ?? MemoryKeyValueStore();
+  if (!showErrors) await SettingsController(storage).setShowErrors(false);
   await tester.pumpWidget(
     AppProviders(
-      store: store ?? MemoryKeyValueStore(),
+      store: storage,
       child: MaterialApp(
         theme: AppTheme.light(),
         localizationsDelegates: const [
@@ -30,11 +35,7 @@ Future<void> pumpGame(
           ...GlobalMaterialLocalizations.delegates,
         ],
         supportedLocales: AppLocalizations.supportedLocales,
-        home: GameScreen(
-          game: Game.start(puzzle),
-          showErrors: showErrors,
-          clock: clock,
-        ),
+        home: GameScreen(game: Game.start(puzzle), clock: clock),
       ),
     ),
   );
