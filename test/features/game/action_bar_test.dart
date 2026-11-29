@@ -1,0 +1,99 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:sudoku/core/sudoku/digit_mask.dart';
+import 'package:sudoku/features/game/widgets/action_bar.dart';
+import 'package:sudoku/features/game/widgets/board.dart';
+
+import '../../helpers/pump_game.dart';
+import '../../helpers/puzzles.dart';
+
+Finder cell(int index) => find.byKey(ValueKey('cell-$index'));
+Finder digit(int value) => find.byKey(ValueKey('digit-$value'));
+final undo = find.byKey(const ValueKey('action-undo'));
+final erase = find.byKey(const ValueKey('action-erase'));
+final notes = find.byKey(const ValueKey('action-notes'));
+
+BoardCell cellWidget(WidgetTester tester, int index) =>
+    tester.widget<BoardCell>(cell(index));
+
+bool isEnabled(WidgetTester tester, Finder button) =>
+    tester.widget<ActionButton>(button).onPressed != null;
+
+Future<void> tapAll(WidgetTester tester, List<Finder> finders) async {
+  for (final finder in finders) {
+    await tester.tap(finder);
+    await tester.pump();
+  }
+}
+
+void main() {
+  testWidgets('shows labelled actions', (tester) async {
+    await pumpGame(tester, wikipedia());
+    expect(find.text('Undo'), findsOneWidget);
+    expect(find.text('Erase'), findsOneWidget);
+    expect(find.text('Notes'), findsOneWidget);
+    for (final button in [undo, erase, notes]) {
+      final size = tester.getSize(button);
+      expect(size.width, greaterThanOrEqualTo(48));
+      expect(size.height, greaterThanOrEqualTo(48));
+    }
+  });
+
+  testWidgets('notes mode adds notes instead of digits', (tester) async {
+    await pumpGame(tester, wikipedia());
+    expect(find.byIcon(Icons.edit_outlined), findsOneWidget);
+
+    await tapAll(tester, [cell(firstEmptyCell), notes, digit(1), digit(4)]);
+
+    expect(tester.widget<ActionButton>(notes).selected, isTrue);
+    expect(find.byIcon(Icons.edit), findsOneWidget);
+    final widget = cellWidget(tester, firstEmptyCell);
+    expect(widget.value, 0);
+    expect(DigitMask.digits(widget.notes), [1, 4]);
+    expect(
+      find.descendant(of: cell(firstEmptyCell), matching: find.text('4')),
+      findsOneWidget,
+    );
+
+    await tapAll(tester, [notes, digit(4)]);
+    expect(cellWidget(tester, firstEmptyCell).value, 4);
+    expect(cellWidget(tester, firstEmptyCell).notes, 0);
+  });
+
+  testWidgets('erase clears the selected cell', (tester) async {
+    await pumpGame(tester, wikipedia());
+    await tapAll(tester, [cell(firstEmptyCell)]);
+    expect(isEnabled(tester, erase), isFalse);
+
+    await tapAll(tester, [digit(4)]);
+    expect(isEnabled(tester, erase), isTrue);
+
+    await tapAll(tester, [erase]);
+    expect(cellWidget(tester, firstEmptyCell).value, 0);
+    expect(isEnabled(tester, erase), isFalse);
+  });
+
+  testWidgets('erase is disabled on a given', (tester) async {
+    await pumpGame(tester, wikipedia());
+    await tapAll(tester, [cell(0)]);
+    expect(isEnabled(tester, erase), isFalse);
+  });
+
+  testWidgets('undo restores the digit and auto-removed notes', (tester) async {
+    await pumpGame(tester, wikipedia());
+    expect(isEnabled(tester, undo), isFalse);
+
+    // Note 1 in (0, 3), then enter 1 in (0, 2) of the same row.
+    await tapAll(tester, [cell(3), notes, digit(1), notes]);
+    await tapAll(tester, [cell(firstEmptyCell), digit(1)]);
+    expect(cellWidget(tester, 3).notes, 0);
+
+    await tapAll(tester, [undo]);
+    expect(cellWidget(tester, firstEmptyCell).value, 0);
+    expect(DigitMask.digits(cellWidget(tester, 3).notes), [1]);
+
+    await tapAll(tester, [undo]);
+    expect(cellWidget(tester, 3).notes, 0);
+    expect(isEnabled(tester, undo), isFalse);
+  });
+}

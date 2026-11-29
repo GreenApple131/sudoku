@@ -8,5 +8,8 @@
   "difficultyHard": "Складний",
   "difficultyExpert": "Експерт",
   "statistics": "Статистика",
-  "settings": "Налаштування"
+  "settings": "Налаштування",
+  "undo": "Скасувати",
+  "erase": "Стерти",
+  "notes": "Нотатки"
 }

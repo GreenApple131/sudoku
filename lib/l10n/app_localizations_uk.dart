@@ -35,4 +35,13 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get settings => 'Налаштування';
+
+  @override
+  String get undo => 'Скасувати';
+
+  @override
+  String get erase => 'Стерти';
+
+  @override
+  String get notes => 'Нотатки';
 }

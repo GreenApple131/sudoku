@@ -1,0 +1,89 @@
+import 'package:material_ui/material_ui.dart';
+import 'package:provider/provider.dart';
+import 'package:sudoku/features/game/game_controller.dart';
+import 'package:sudoku/l10n/app_localizations.dart';
+
+/// Undo, erase and notes buttons.
+class ActionBar extends StatelessWidget {
+  const ActionBar({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final controller = context.watch<GameController>();
+    return Row(
+      children: [
+        Expanded(
+          child: ActionButton(
+            key: const ValueKey('action-undo'),
+            icon: Icons.undo,
+            label: l10n.undo,
+            onPressed: controller.canUndo ? controller.undo : null,
+          ),
+        ),
+        Expanded(
+          child: ActionButton(
+            key: const ValueKey('action-erase'),
+            icon: Icons.backspace_outlined,
+            label: l10n.erase,
+            onPressed: controller.canErase ? controller.erase : null,
+          ),
+        ),
+        Expanded(
+          child: ActionButton(
+            key: const ValueKey('action-notes'),
+            // Filled vs outlined icon: the state is not shown by color alone.
+            icon: controller.notesMode ? Icons.edit : Icons.edit_outlined,
+            label: l10n.notes,
+            selected: controller.notesMode,
+            onPressed: controller.toggleNotesMode,
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+/// An icon with a label underneath; [selected] fills its background.
+class ActionButton extends StatelessWidget {
+  const ActionButton({
+    required this.icon,
+    required this.label,
+    required this.onPressed,
+    this.selected = false,
+    super.key,
+  });
+
+  final IconData icon;
+  final String label;
+  final VoidCallback? onPressed;
+  final bool selected;
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    return TextButton(
+      onPressed: onPressed,
+      style: TextButton.styleFrom(
+        minimumSize: const Size(48, 56),
+        padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 6),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+        backgroundColor: selected ? scheme.primaryContainer : null,
+        foregroundColor: selected ? scheme.onPrimaryContainer : null,
+      ),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(icon),
+          const SizedBox(height: 4),
+          Text(
+            label,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: Theme.of(context).textTheme.labelMedium,
+          ),
+        ],
+      ),
+    );
+  }
+}

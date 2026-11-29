@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:sudoku/core/sudoku/digit_mask.dart';
 import 'package:sudoku/core/sudoku/units.dart';
 import 'package:sudoku/features/game/game.dart';
 
@@ -55,5 +56,122 @@ void main() {
     }
     expect(game.countOf(4), 9);
     expect(game.isDigitComplete(4), isTrue);
+  });
+
+  group('notes', () {
+    // Empty cells of the Wikipedia puzzle: (0, 3) shares row 0 with
+    // [firstEmptyCell], (1, 2) shares column 2 and box 0, (4, 4) shares
+    // nothing with it.
+    const sameRow = 3;
+    const sameColumn = 11;
+    const unrelated = 40;
+
+    test('toggle in an empty cell', () {
+      final game = Game.start(wikipedia());
+      expect(game.toggleNote(firstEmptyCell, 1), isTrue);
+      expect(game.toggleNote(firstEmptyCell, 9), isTrue);
+      expect(DigitMask.digits(game.notesAt(firstEmptyCell)), [1, 9]);
+      expect(game.toggleNote(firstEmptyCell, 1), isTrue);
+      expect(DigitMask.digits(game.notesAt(firstEmptyCell)), [9]);
+    });
+
+    test('are not allowed in givens or filled cells', () {
+      final game = Game.start(wikipedia());
+      expect(game.toggleNote(0, 1), isFalse);
+      game.enter(firstEmptyCell, 4);
+      expect(game.toggleNote(firstEmptyCell, 1), isFalse);
+      expect(game.notesAt(firstEmptyCell), 0);
+    });
+
+    test('entering a digit removes it from notes in its units only', () {
+      final game = Game.start(wikipedia())
+        ..toggleNote(sameRow, 1)
+        ..toggleNote(sameRow, 2)
+        ..toggleNote(sameColumn, 1)
+        ..toggleNote(unrelated, 1);
+
+      game.enter(firstEmptyCell, 1);
+
+      expect(DigitMask.digits(game.notesAt(sameRow)), [2]);
+      expect(game.notesAt(sameColumn), 0);
+      expect(DigitMask.digits(game.notesAt(unrelated)), [1]);
+    });
+
+    test('entering a digit clears the cell\'s own notes', () {
+      final game = Game.start(wikipedia())..toggleNote(firstEmptyCell, 2);
+      game.enter(firstEmptyCell, 4);
+      expect(game.notesAt(firstEmptyCell), 0);
+    });
+  });
+
+  group('erase', () {
+    test('clears an entered digit', () {
+      final game = Game.start(wikipedia())..enter(firstEmptyCell, 4);
+      expect(game.canErase(firstEmptyCell), isTrue);
+      expect(game.erase(firstEmptyCell), isTrue);
+      expect(game.valueAt(firstEmptyCell), 0);
+    });
+
+    test('clears notes', () {
+      final game = Game.start(wikipedia())..toggleNote(firstEmptyCell, 2);
+      expect(game.erase(firstEmptyCell), isTrue);
+      expect(game.notesAt(firstEmptyCell), 0);
+    });
+
+    test('does nothing to givens or empty cells', () {
+      final game = Game.start(wikipedia());
+      expect(game.canErase(0), isFalse);
+      expect(game.erase(0), isFalse);
+      expect(game.valueAt(0), 5);
+      expect(game.erase(firstEmptyCell), isFalse);
+      expect(game.canUndo, isFalse);
+    });
+  });
+
+  group('undo', () {
+    test('restores the digit and the notes removed with it', () {
+      final game = Game.start(wikipedia())
+        ..toggleNote(3, 1)
+        ..toggleNote(11, 1)
+        ..toggleNote(firstEmptyCell, 7);
+
+      game.enter(firstEmptyCell, 1);
+      expect(game.undo(), isTrue);
+
+      expect(game.valueAt(firstEmptyCell), 0);
+      expect(DigitMask.digits(game.notesAt(firstEmptyCell)), [7]);
+      expect(DigitMask.digits(game.notesAt(3)), [1]);
+      expect(DigitMask.digits(game.notesAt(11)), [1]);
+    });
+
+    test('reverts moves one at a time, newest first', () {
+      final game = Game.start(wikipedia())
+        ..enter(firstEmptyCell, 4)
+        ..enter(firstEmptyCell, 1)
+        ..erase(firstEmptyCell);
+
+      game.undo();
+      expect(game.valueAt(firstEmptyCell), 1);
+      game.undo();
+      expect(game.valueAt(firstEmptyCell), 4);
+      game.undo();
+      expect(game.valueAt(firstEmptyCell), 0);
+      expect(game.canUndo, isFalse);
+      expect(game.undo(), isFalse);
+    });
+
+    test('reverts note toggles', () {
+      final game = Game.start(wikipedia())..toggleNote(firstEmptyCell, 3);
+      game.undo();
+      expect(game.notesAt(firstEmptyCell), 0);
+    });
+
+    test('moves that change nothing are not recorded', () {
+      final game = Game.start(wikipedia())
+        ..enter(0, 1)
+        ..toggleNote(0, 1)
+        ..erase(firstEmptyCell);
+      expect(game.canUndo, isFalse);
+    });
   });
 }

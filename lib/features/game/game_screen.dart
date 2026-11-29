@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 import 'package:sudoku/features/game/game.dart';
 import 'package:sudoku/features/game/game_controller.dart';
+import 'package:sudoku/features/game/widgets/action_bar.dart';
 import 'package:sudoku/features/game/widgets/board.dart';
 import 'package:sudoku/features/game/widgets/number_pad.dart';
 import 'package:sudoku/l10n/app_localizations.dart';
@@ -38,6 +39,10 @@ class _GameView extends StatelessWidget {
                 padding: EdgeInsets.all(8),
                 child: Center(child: Board()),
               ),
+            ),
+            Padding(
+              padding: EdgeInsets.symmetric(horizontal: 8),
+              child: ActionBar(),
             ),
             Padding(
               padding: EdgeInsets.fromLTRB(8, 8, 8, 16),

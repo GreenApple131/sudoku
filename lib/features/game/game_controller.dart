@@ -8,9 +8,20 @@ class GameController extends ChangeNotifier {
   final Game game;
 
   int? _selected;
+  bool _notesMode = false;
 
   /// The selected cell, if any.
   int? get selected => _selected;
+
+  /// Whether digits are entered as notes.
+  bool get notesMode => _notesMode;
+
+  bool get canErase {
+    final cell = _selected;
+    return cell != null && game.canErase(cell);
+  }
+
+  bool get canUndo => game.canUndo;
 
   void select(int cell) {
     if (_selected == cell) return;
@@ -18,10 +29,27 @@ class GameController extends ChangeNotifier {
     notifyListeners();
   }
 
-  /// Puts [digit] into the selected cell.
+  void toggleNotesMode() {
+    _notesMode = !_notesMode;
+    notifyListeners();
+  }
+
+  /// Puts [digit] into the selected cell, as a note in notes mode.
   void enterDigit(int digit) {
     final cell = _selected;
     if (cell == null) return;
-    if (game.enter(cell, digit)) notifyListeners();
+    final changed = _notesMode
+        ? game.toggleNote(cell, digit)
+        : game.enter(cell, digit);
+    if (changed) notifyListeners();
+  }
+
+  void erase() {
+    final cell = _selected;
+    if (cell != null && game.erase(cell)) notifyListeners();
+  }
+
+  void undo() {
+    if (game.undo()) notifyListeners();
   }
 }

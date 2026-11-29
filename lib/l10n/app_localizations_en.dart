@@ -35,4 +35,13 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settings => 'Settings';
+
+  @override
+  String get undo => 'Undo';
+
+  @override
+  String get erase => 'Erase';
+
+  @override
+  String get notes => 'Notes';
 }

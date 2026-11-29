@@ -35,5 +35,17 @@
   "settings": "Settings",
   "@settings": {
     "description": "Home screen button and title of the settings screen."
+  },
+  "undo": "Undo",
+  "@undo": {
+    "description": "Game action that reverts the last move."
+  },
+  "erase": "Erase",
+  "@erase": {
+    "description": "Game action that clears the selected cell."
+  },
+  "notes": "Notes",
+  "@notes": {
+    "description": "Game action that toggles entering digits as notes."
   }
 }

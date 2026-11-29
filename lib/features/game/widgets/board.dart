@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
+import 'package:sudoku/core/sudoku/digit_mask.dart';
 import 'package:sudoku/core/sudoku/units.dart';
 import 'package:sudoku/features/game/game_controller.dart';
 import 'package:sudoku/theme/board_colors.dart';
@@ -49,6 +50,7 @@ class Board extends StatelessWidget {
                           BoardCell(
                             key: ValueKey('cell-$cell'),
                             value: game.valueAt(cell),
+                            notes: game.notesAt(cell),
                             isGiven: game.isGiven(cell),
                             highlight: highlightOf(cell),
                             size: cellSize,
@@ -76,6 +78,7 @@ class Board extends StatelessWidget {
 class BoardCell extends StatelessWidget {
   const BoardCell({
     required this.value,
+    required this.notes,
     required this.isGiven,
     required this.highlight,
     required this.size,
@@ -85,6 +88,9 @@ class BoardCell extends StatelessWidget {
   });
 
   final int value;
+
+  /// Notes as a digit mask; shown only while [value] is 0.
+  final int notes;
   final bool isGiven;
   final CellHighlight highlight;
   final double size;
@@ -114,7 +120,9 @@ class BoardCell extends StatelessWidget {
         ),
         alignment: Alignment.center,
         child: value == 0
-            ? null
+            ? (notes == 0
+                  ? null
+                  : _Notes(notes: notes, size: size, colors: colors))
             : Text(
                 '$value',
                 textScaler: TextScaler.noScaling,
@@ -125,6 +133,50 @@ class BoardCell extends StatelessWidget {
                   color: isGiven ? colors.givenText : colors.enteredText,
                 ),
               ),
+      ),
+    );
+  }
+}
+
+/// Notes laid out as a 3×3 grid, each digit in its own position.
+class _Notes extends StatelessWidget {
+  const _Notes({required this.notes, required this.size, required this.colors});
+
+  final int notes;
+  final double size;
+  final BoardColors colors;
+
+  @override
+  Widget build(BuildContext context) {
+    final style = TextStyle(
+      fontSize: size * 0.26,
+      height: 1,
+      color: colors.noteText,
+    );
+    return Padding(
+      padding: EdgeInsets.all(size * 0.06),
+      child: Column(
+        children: [
+          for (var row = 0; row < 3; row++)
+            Expanded(
+              child: Row(
+                children: [
+                  for (var col = 0; col < 3; col++)
+                    Expanded(
+                      child: Center(
+                        child: notes & DigitMask.of(row * 3 + col + 1) == 0
+                            ? null
+                            : Text(
+                                '${row * 3 + col + 1}',
+                                textScaler: TextScaler.noScaling,
+                                style: style,
+                              ),
+                      ),
+                    ),
+                ],
+              ),
+            ),
+        ],
       ),
     );
   }
