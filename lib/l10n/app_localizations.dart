@@ -169,6 +169,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Notes'**
   String get notes;
+
+  /// Game action that reveals the correct digit in a cell.
+  ///
+  /// In en, this message translates to:
+  /// **'Hint'**
+  String get hint;
 }
 
 class _AppLocalizationsDelegate

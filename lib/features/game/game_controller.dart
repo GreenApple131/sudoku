@@ -1,11 +1,14 @@
+import 'dart:math';
+
 import 'package:flutter/foundation.dart';
 import 'package:sudoku/features/game/game.dart';
 
 /// Connects a [Game] to the UI: selection and player actions.
 class GameController extends ChangeNotifier {
-  GameController(this.game);
+  GameController(this.game, {Random? random}) : _random = random ?? Random();
 
   final Game game;
+  final Random _random;
 
   int? _selected;
   bool _notesMode = false;
@@ -22,6 +25,8 @@ class GameController extends ChangeNotifier {
   }
 
   bool get canUndo => game.canUndo;
+
+  bool get canHint => game.hintsLeft > 0;
 
   void select(int cell) {
     if (_selected == cell) return;
@@ -51,5 +56,13 @@ class GameController extends ChangeNotifier {
 
   void undo() {
     if (game.undo()) notifyListeners();
+  }
+
+  /// Reveals the selected cell, or a random one, and selects it.
+  void hint() {
+    final cell = game.hint(nextInt: _random.nextInt, preferred: _selected);
+    if (cell == null) return;
+    _selected = cell;
+    notifyListeners();
   }
 }

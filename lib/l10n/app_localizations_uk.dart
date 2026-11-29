@@ -44,4 +44,7 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get notes => 'Нотатки';
+
+  @override
+  String get hint => 'Підказка';
 }

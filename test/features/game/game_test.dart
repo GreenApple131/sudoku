@@ -174,4 +174,106 @@ void main() {
       expect(game.canUndo, isFalse);
     });
   });
+
+  group('hints', () {
+    int first(int max) => 0;
+
+    test('three are free', () {
+      expect(Game.freeHints, 3);
+      expect(Game.start(wikipedia()).hintsLeft, 3);
+    });
+
+    test('reveal the selected empty cell', () {
+      final game = Game.start(wikipedia());
+      expect(
+        game.hint(nextInt: first, preferred: firstEmptyCell),
+        firstEmptyCell,
+      );
+      expect(
+        game.valueAt(firstEmptyCell),
+        game.puzzle.solution[firstEmptyCell],
+      );
+      expect(game.isHinted(firstEmptyCell), isTrue);
+      expect(game.isEditable(firstEmptyCell), isFalse);
+      expect(game.hintsLeft, 2);
+      expect(game.hintsUsed, 1);
+    });
+
+    test('correct a wrong digit in the selected cell', () {
+      final game = Game.start(wikipedia());
+      final wrong = game.puzzle.solution[firstEmptyCell] % 9 + 1;
+      game.enter(firstEmptyCell, wrong);
+      expect(game.isWrong(firstEmptyCell), isTrue);
+
+      game.hint(nextInt: first, preferred: firstEmptyCell);
+
+      expect(game.isWrong(firstEmptyCell), isFalse);
+      expect(
+        game.valueAt(firstEmptyCell),
+        game.puzzle.solution[firstEmptyCell],
+      );
+    });
+
+    test('pick another cell when the selection needs no hint', () {
+      final game = Game.start(wikipedia());
+      final correct = game.puzzle.solution[firstEmptyCell];
+      game.enter(firstEmptyCell, correct);
+
+      // A given, and a correctly filled cell.
+      for (final preferred in [0, firstEmptyCell]) {
+        final cell = game.hint(nextInt: (max) => max - 1, preferred: preferred);
+        expect(cell, isNot(preferred));
+        expect(game.isHinted(cell!), isTrue);
+      }
+    });
+
+    test('pick a random empty or wrong cell without a selection', () {
+      final game = Game.start(wikipedia());
+      final options = <int>[];
+      final cell = game.hint(
+        nextInt: (max) {
+          options.add(max);
+          return 0;
+        },
+      );
+      // 51 empty cells; the first is (0, 2).
+      expect(options, [51]);
+      expect(cell, firstEmptyCell);
+    });
+
+    test('run out after three', () {
+      final game = Game.start(wikipedia());
+      for (var i = 0; i < 3; i++) {
+        expect(game.hint(nextInt: first), isNotNull);
+      }
+      expect(game.hintsLeft, 0);
+      expect(game.hint(nextInt: first), isNull);
+    });
+
+    test('remove the revealed digit from notes in its units', () {
+      final game = Game.start(wikipedia());
+      final digit = game.puzzle.solution[firstEmptyCell];
+      game.toggleNote(3, digit);
+      game.hint(nextInt: first, preferred: firstEmptyCell);
+      expect(game.notesAt(3), 0);
+    });
+
+    test('cannot be undone, even through earlier moves', () {
+      final game = Game.start(wikipedia());
+      final wrong = game.puzzle.solution[firstEmptyCell] % 9 + 1;
+      game
+        ..enter(3, 1)
+        ..enter(firstEmptyCell, wrong)
+        ..hint(nextInt: first, preferred: firstEmptyCell);
+
+      // The move on (0, 2) is forgotten; undo reverts the move on (0, 3).
+      expect(game.undo(), isTrue);
+      expect(game.valueAt(3), 0);
+      expect(
+        game.valueAt(firstEmptyCell),
+        game.puzzle.solution[firstEmptyCell],
+      );
+      expect(game.canUndo, isFalse);
+    });
+  });
 }

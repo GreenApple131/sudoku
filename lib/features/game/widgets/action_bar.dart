@@ -3,7 +3,7 @@ import 'package:provider/provider.dart';
 import 'package:sudoku/features/game/game_controller.dart';
 import 'package:sudoku/l10n/app_localizations.dart';
 
-/// Undo, erase and notes buttons.
+/// Undo, erase, notes and hint buttons.
 class ActionBar extends StatelessWidget {
   const ActionBar({super.key});
 
@@ -39,6 +39,15 @@ class ActionBar extends StatelessWidget {
             onPressed: controller.toggleNotesMode,
           ),
         ),
+        Expanded(
+          child: ActionButton(
+            key: const ValueKey('action-hint'),
+            icon: Icons.lightbulb_outline,
+            label: l10n.hint,
+            badge: '${controller.game.hintsLeft}',
+            onPressed: controller.canHint ? controller.hint : null,
+          ),
+        ),
       ],
     );
   }
@@ -51,6 +60,7 @@ class ActionButton extends StatelessWidget {
     required this.label,
     required this.onPressed,
     this.selected = false,
+    this.badge,
     super.key,
   });
 
@@ -58,6 +68,9 @@ class ActionButton extends StatelessWidget {
   final String label;
   final VoidCallback? onPressed;
   final bool selected;
+
+  /// Short text shown on the icon, such as a count.
+  final String? badge;
 
   @override
   Widget build(BuildContext context) {
@@ -74,7 +87,10 @@ class ActionButton extends StatelessWidget {
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(icon),
+          if (badge case final text?)
+            Badge(label: Text(text), child: Icon(icon))
+          else
+            Icon(icon),
           const SizedBox(height: 4),
           Text(
             label,

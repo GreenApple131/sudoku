@@ -12,6 +12,7 @@ Finder digit(int value) => find.byKey(ValueKey('digit-$value'));
 final undo = find.byKey(const ValueKey('action-undo'));
 final erase = find.byKey(const ValueKey('action-erase'));
 final notes = find.byKey(const ValueKey('action-notes'));
+final hint = find.byKey(const ValueKey('action-hint'));
 
 BoardCell cellWidget(WidgetTester tester, int index) =>
     tester.widget<BoardCell>(cell(index));
@@ -95,5 +96,45 @@ void main() {
     await tapAll(tester, [undo]);
     expect(cellWidget(tester, 3).notes, 0);
     expect(isEnabled(tester, undo), isFalse);
+  });
+
+  testWidgets('hint reveals the selected cell and counts down', (tester) async {
+    final puzzle = wikipedia();
+    await pumpGame(tester, puzzle);
+    expect(find.text('Hint'), findsOneWidget);
+    expect(find.descendant(of: hint, matching: find.text('3')), findsOneWidget);
+
+    await tapAll(tester, [cell(firstEmptyCell), hint]);
+
+    expect(
+      cellWidget(tester, firstEmptyCell).value,
+      puzzle.solution[firstEmptyCell],
+    );
+    expect(find.descendant(of: hint, matching: find.text('2')), findsOneWidget);
+    // The hinted cell cannot be erased or changed.
+    expect(isEnabled(tester, erase), isFalse);
+    await tapAll(tester, [digit(puzzle.solution[firstEmptyCell] % 9 + 1)]);
+    expect(
+      cellWidget(tester, firstEmptyCell).value,
+      puzzle.solution[firstEmptyCell],
+    );
+  });
+
+  testWidgets('hint selects the revealed cell', (tester) async {
+    await pumpGame(tester, wikipedia());
+    await tapAll(tester, [hint]);
+    final selected = [
+      for (var i = 0; i < 81; i++)
+        if (cellWidget(tester, i).highlight == CellHighlight.selected) i,
+    ];
+    expect(selected, hasLength(1));
+    expect(cellWidget(tester, selected.single).value, isNonZero);
+  });
+
+  testWidgets('hint is disabled after three uses', (tester) async {
+    await pumpGame(tester, wikipedia());
+    await tapAll(tester, [hint, hint, hint]);
+    expect(isEnabled(tester, hint), isFalse);
+    expect(find.descendant(of: hint, matching: find.text('0')), findsOneWidget);
   });
 }

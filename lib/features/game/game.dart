@@ -7,15 +7,23 @@ import 'package:sudoku/core/sudoku/units.dart';
 /// A cell's contents before a move changed it.
 typedef CellSnapshot = ({int cell, int value, int notes});
 
+/// Returns a random integer in `[0, max)`.
+typedef NextInt = int Function(int max);
+
 /// The state of one game: the puzzle and everything the player has done.
 final class Game {
   /// Starts a new game of [puzzle].
   Game.start(this.puzzle) : _values = puzzle.givens.toValues();
 
+  /// Hints available in every game without watching an ad.
+  static const int freeHints = 3;
+
   final Puzzle puzzle;
 
   final Uint8List _values;
   final Uint16List _notes = Uint16List(Units.cellCount);
+  final List<bool> _hinted = List.filled(Units.cellCount, false);
+  int _hintsUsed = 0;
 
   /// Each move as the cells it changed, in their state before the move.
   final List<List<CellSnapshot>> _history = [];
@@ -29,8 +37,23 @@ final class Game {
   /// Whether [cell] was filled at the start.
   bool isGiven(int cell) => !puzzle.givens.isEmptyAt(cell);
 
+  /// Whether [cell] was revealed by a hint.
+  bool isHinted(int cell) => _hinted[cell];
+
   /// Whether the player may change [cell].
-  bool isEditable(int cell) => !isGiven(cell);
+  bool isEditable(int cell) => !isGiven(cell) && !_hinted[cell];
+
+  /// Whether [cell] holds a digit that differs from the solution.
+  bool isWrong(int cell) =>
+      _values[cell] != 0 && _values[cell] != puzzle.solution[cell];
+
+  int get hintsUsed => _hintsUsed;
+
+  int get hintsLeft => freeHints - _hintsUsed;
+
+  /// Whether a hint may reveal [cell]: it is editable and empty or wrong.
+  bool canHintAt(int cell) =>
+      isEditable(cell) && (_values[cell] == 0 || isWrong(cell));
 
   /// Whether [erase] would change [cell].
   bool canErase(int cell) =>
@@ -76,6 +99,42 @@ final class Game {
       _notes[cell] = 0;
     }
     return true;
+  }
+
+  /// Reveals the solution in [preferred] if a hint may go there, otherwise
+  /// in a random empty or wrong cell picked with [nextInt].
+  ///
+  /// Hints cannot be undone. Returns the revealed cell, or `null` if no
+  /// hints are left or no cell needs one.
+  int? hint({required NextInt nextInt, int? preferred}) {
+    if (hintsLeft <= 0) return null;
+    final int cell;
+    if (preferred != null && canHintAt(preferred)) {
+      cell = preferred;
+    } else {
+      final options = [
+        for (var c = 0; c < Units.cellCount; c++)
+          if (canHintAt(c)) c,
+      ];
+      if (options.isEmpty) return null;
+      cell = options[nextInt(options.length)];
+    }
+
+    final digit = puzzle.solution[cell];
+    _values[cell] = digit;
+    _notes[cell] = 0;
+    _hinted[cell] = true;
+    _hintsUsed++;
+    final bit = DigitMask.of(digit);
+    for (final peer in Units.peers[cell]) {
+      _notes[peer] &= ~bit;
+    }
+    // Forget earlier changes to this cell so undo cannot overwrite the hint.
+    for (final move in _history) {
+      move.removeWhere((snapshot) => snapshot.cell == cell);
+    }
+    _history.removeWhere((move) => move.isEmpty);
+    return cell;
   }
 
   /// Reverts the last move, including notes it removed automatically.

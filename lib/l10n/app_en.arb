@@ -47,5 +47,9 @@
   "notes": "Notes",
   "@notes": {
     "description": "Game action that toggles entering digits as notes."
+  },
+  "hint": "Hint",
+  "@hint": {
+    "description": "Game action that reveals the correct digit in a cell."
   }
 }
