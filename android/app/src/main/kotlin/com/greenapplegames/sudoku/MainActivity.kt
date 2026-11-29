@@ -1,4 +1,4 @@
-package com.example.sudoku
+package com.greenapplegames.sudoku
 
 import io.flutter.embedding.android.FlutterActivity
 
