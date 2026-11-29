@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 import 'package:sudoku/features/game/game.dart';
 import 'package:sudoku/features/game/game_controller.dart';
 import 'package:sudoku/features/game/widgets/board.dart';
+import 'package:sudoku/features/game/widgets/number_pad.dart';
 import 'package:sudoku/l10n/app_localizations.dart';
 import 'package:sudoku/l10n/difficulty_label.dart';
 
@@ -37,6 +38,10 @@ class _GameView extends StatelessWidget {
                 padding: EdgeInsets.all(8),
                 child: Center(child: Board()),
               ),
+            ),
+            Padding(
+              padding: EdgeInsets.fromLTRB(8, 8, 8, 16),
+              child: NumberPad(),
             ),
           ],
         ),

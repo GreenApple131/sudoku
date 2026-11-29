@@ -17,4 +17,11 @@ class GameController extends ChangeNotifier {
     _selected = cell;
     notifyListeners();
   }
+
+  /// Puts [digit] into the selected cell.
+  void enterDigit(int digit) {
+    final cell = _selected;
+    if (cell == null) return;
+    if (game.enter(cell, digit)) notifyListeners();
+  }
 }

@@ -5,9 +5,9 @@ import 'package:material_ui/material_ui.dart';
 final class BoardColors {
   BoardColors.of(ColorScheme scheme)
     : background = scheme.surface,
-      related = scheme.surfaceContainerHighest,
+      related = scheme.surfaceContainerHigh,
       sameDigit = Color.alphaBlend(
-        scheme.primary.withValues(alpha: 0.22),
+        scheme.primary.withValues(alpha: 0.32),
         scheme.surface,
       ),
       selected = scheme.primaryContainer,
