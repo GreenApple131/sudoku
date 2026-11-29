@@ -11,6 +11,7 @@ Future<void> pumpGame(
   WidgetTester tester,
   Puzzle puzzle, {
   Size size = const Size(412, 915),
+  bool showErrors = true,
 }) async {
   tester.view.physicalSize = size * tester.view.devicePixelRatio;
   addTearDown(tester.view.resetPhysicalSize);
@@ -22,7 +23,7 @@ Future<void> pumpGame(
         ...GlobalMaterialLocalizations.delegates,
       ],
       supportedLocales: AppLocalizations.supportedLocales,
-      home: GameScreen(game: Game.start(puzzle)),
+      home: GameScreen(game: Game.start(puzzle), showErrors: showErrors),
     ),
   );
   await tester.pump();

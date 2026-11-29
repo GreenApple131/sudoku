@@ -9,21 +9,26 @@ import 'package:sudoku/l10n/app_localizations.dart';
 import 'package:sudoku/l10n/difficulty_label.dart';
 
 class GameScreen extends StatelessWidget {
-  const GameScreen({required this.game, super.key});
+  const GameScreen({required this.game, this.showErrors = true, super.key});
 
   final Game game;
+
+  /// Whether wrong digits are marked on the board.
+  final bool showErrors;
 
   @override
   Widget build(BuildContext context) {
     return ChangeNotifierProvider(
       create: (_) => GameController(game),
-      child: const _GameView(),
+      child: _GameView(showErrors: showErrors),
     );
   }
 }
 
 class _GameView extends StatelessWidget {
-  const _GameView();
+  const _GameView({required this.showErrors});
+
+  final bool showErrors;
 
   @override
   Widget build(BuildContext context) {
@@ -31,20 +36,20 @@ class _GameView extends StatelessWidget {
     final game = context.read<GameController>().game;
     return Scaffold(
       appBar: AppBar(title: Text(game.puzzle.difficulty.label(l10n))),
-      body: const SafeArea(
+      body: SafeArea(
         child: Column(
           children: [
             Expanded(
               child: Padding(
-                padding: EdgeInsets.all(8),
-                child: Center(child: Board()),
+                padding: const EdgeInsets.all(8),
+                child: Center(child: Board(showErrors: showErrors)),
               ),
             ),
-            Padding(
+            const Padding(
               padding: EdgeInsets.symmetric(horizontal: 8),
               child: ActionBar(),
             ),
-            Padding(
+            const Padding(
               padding: EdgeInsets.fromLTRB(8, 8, 8, 16),
               child: NumberPad(),
             ),

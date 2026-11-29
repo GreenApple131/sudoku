@@ -10,7 +10,10 @@ enum CellHighlight { none, related, sameDigit, selected }
 
 /// The 9×9 board. Fills the largest square that fits its constraints.
 class Board extends StatelessWidget {
-  const Board({super.key});
+  const Board({this.showErrors = true, super.key});
+
+  /// Whether digits that differ from the solution are marked.
+  final bool showErrors;
 
   @override
   Widget build(BuildContext context) {
@@ -52,6 +55,7 @@ class Board extends StatelessWidget {
                             value: game.valueAt(cell),
                             notes: game.notesAt(cell),
                             isGiven: game.isGiven(cell),
+                            isError: showErrors && game.isWrong(cell),
                             highlight: highlightOf(cell),
                             size: cellSize,
                             colors: colors,
@@ -80,6 +84,7 @@ class BoardCell extends StatelessWidget {
     required this.value,
     required this.notes,
     required this.isGiven,
+    required this.isError,
     required this.highlight,
     required this.size,
     required this.colors,
@@ -92,6 +97,9 @@ class BoardCell extends StatelessWidget {
   /// Notes as a digit mask; shown only while [value] is 0.
   final int notes;
   final bool isGiven;
+
+  /// Marks a wrong digit with the error color and an underline.
+  final bool isError;
   final CellHighlight highlight;
   final double size;
   final BoardColors colors;
@@ -130,7 +138,15 @@ class BoardCell extends StatelessWidget {
                   fontSize: size * 0.6,
                   height: 1,
                   fontWeight: isGiven ? FontWeight.w500 : FontWeight.w400,
-                  color: isGiven ? colors.givenText : colors.enteredText,
+                  color: isError
+                      ? colors.errorText
+                      : isGiven
+                      ? colors.givenText
+                      : colors.enteredText,
+                  // The underline marks errors by shape as well as color.
+                  decoration: isError ? TextDecoration.underline : null,
+                  decorationColor: colors.errorText,
+                  decorationThickness: 2.5,
                 ),
               ),
       ),

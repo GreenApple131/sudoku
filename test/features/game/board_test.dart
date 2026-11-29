@@ -81,4 +81,59 @@ void main() {
     // 412 dp screen minus 8 dp padding on each side.
     expect(size.width, 396);
   });
+
+  group('errors', () {
+    Finder digit(int value) => find.byKey(ValueKey('digit-$value'));
+
+    Future<void> enter(WidgetTester tester, int index, int value) async {
+      await tester.tap(cell(index));
+      await tester.tap(digit(value));
+      await tester.pump();
+    }
+
+    TextStyle digitStyle(WidgetTester tester, int index) => tester
+        .widget<Text>(
+          find.descendant(of: cell(index), matching: find.byType(Text)),
+        )
+        .style!;
+
+    testWidgets('a wrong digit is marked by color and underline', (
+      tester,
+    ) async {
+      final puzzle = wikipedia();
+      await pumpGame(tester, puzzle);
+      final wrong = puzzle.solution[firstEmptyCell] % 9 + 1;
+      await enter(tester, firstEmptyCell, wrong);
+
+      expect(cellWidget(tester, firstEmptyCell).isError, isTrue);
+      expect(
+        digitStyle(tester, firstEmptyCell).decoration,
+        TextDecoration.underline,
+      );
+    });
+
+    testWidgets('a correct digit is not marked', (tester) async {
+      final puzzle = wikipedia();
+      await pumpGame(tester, puzzle);
+      await enter(tester, firstEmptyCell, puzzle.solution[firstEmptyCell]);
+
+      expect(cellWidget(tester, firstEmptyCell).isError, isFalse);
+      expect(digitStyle(tester, firstEmptyCell).decoration, isNull);
+    });
+
+    testWidgets('errors are not marked when showing them is off', (
+      tester,
+    ) async {
+      final puzzle = wikipedia();
+      await pumpGame(tester, puzzle, showErrors: false);
+      await enter(
+        tester,
+        firstEmptyCell,
+        puzzle.solution[firstEmptyCell] % 9 + 1,
+      );
+
+      expect(cellWidget(tester, firstEmptyCell).isError, isFalse);
+      expect(digitStyle(tester, firstEmptyCell).decoration, isNull);
+    });
+  });
 }

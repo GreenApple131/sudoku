@@ -88,7 +88,13 @@ class ActionButton extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         children: [
           if (badge case final text?)
-            Badge(label: Text(text), child: Icon(icon))
+            // Accent instead of the default error color: a count, not a problem.
+            Badge(
+              label: Text(text),
+              backgroundColor: scheme.primary,
+              textColor: scheme.onPrimary,
+              child: Icon(icon),
+            )
           else
             Icon(icon),
           const SizedBox(height: 4),
