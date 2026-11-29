@@ -4,45 +4,91 @@ import 'package:sudoku/features/game/game.dart';
 import 'package:sudoku/features/game/game_controller.dart';
 import 'package:sudoku/features/game/widgets/action_bar.dart';
 import 'package:sudoku/features/game/widgets/board.dart';
+import 'package:sudoku/features/game/widgets/game_timer.dart';
 import 'package:sudoku/features/game/widgets/number_pad.dart';
 import 'package:sudoku/l10n/app_localizations.dart';
 import 'package:sudoku/l10n/difficulty_label.dart';
 
 class GameScreen extends StatelessWidget {
-  const GameScreen({required this.game, this.showErrors = true, super.key});
+  const GameScreen({
+    required this.game,
+    this.showErrors = true,
+    this.clock,
+    super.key,
+  });
 
   final Game game;
 
   /// Whether wrong digits are marked on the board.
   final bool showErrors;
 
+  /// Time source for the timer; tests replace it.
+  final Clock? clock;
+
   @override
   Widget build(BuildContext context) {
     return ChangeNotifierProvider(
-      create: (_) => GameController(game),
+      create: (_) => GameController(game, clock: clock),
       child: _GameView(showErrors: showErrors),
     );
   }
 }
 
-class _GameView extends StatelessWidget {
+class _GameView extends StatefulWidget {
   const _GameView({required this.showErrors});
 
   final bool showErrors;
 
   @override
+  State<_GameView> createState() => _GameViewState();
+}
+
+class _GameViewState extends State<_GameView> {
+  late final GameController _controller = context.read<GameController>();
+  late final AppLifecycleListener _lifecycle;
+
+  @override
+  void initState() {
+    super.initState();
+    // The timer runs only while the app is in the foreground.
+    _lifecycle = AppLifecycleListener(onStateChange: _onLifecycleChange);
+    final state = WidgetsBinding.instance.lifecycleState;
+    if (state == null || state == AppLifecycleState.resumed) {
+      _controller.resumeTimer();
+    }
+  }
+
+  void _onLifecycleChange(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) {
+      _controller.resumeTimer();
+    } else {
+      _controller.pauseTimer();
+    }
+  }
+
+  @override
+  void dispose() {
+    _lifecycle.dispose();
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final game = context.read<GameController>().game;
     return Scaffold(
-      appBar: AppBar(title: Text(game.puzzle.difficulty.label(l10n))),
+      appBar: AppBar(
+        title: Text(_controller.game.puzzle.difficulty.label(l10n)),
+        actions: const [
+          Padding(padding: EdgeInsets.only(right: 16), child: GameTimer()),
+        ],
+      ),
       body: SafeArea(
         child: Column(
           children: [
             Expanded(
               child: Padding(
                 padding: const EdgeInsets.all(8),
-                child: Center(child: Board(showErrors: showErrors)),
+                child: Center(child: Board(showErrors: widget.showErrors)),
               ),
             ),
             const Padding(
