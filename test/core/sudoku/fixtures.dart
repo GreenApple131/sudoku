@@ -24,3 +24,16 @@ const wikipediaSolution =
     '961537284'
     '287419635'
     '345286179';
+
+/// "AI Escargot" by Arto Inkala, a famously hard puzzle that needs far more
+/// than singles, locked candidates and naked pairs.
+const escargotPuzzle =
+    '1....7.9.'
+    '.3..2...8'
+    '..96..5..'
+    '..53..9..'
+    '.1..8...2'
+    '6....4...'
+    '3......1.'
+    '.4......7'
+    '..7...3..';
