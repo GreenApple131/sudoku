@@ -51,5 +51,19 @@
   "hint": "Hint",
   "@hint": {
     "description": "Game action that reveals the correct digit in a cell."
+  },
+  "solvedTitle": "Solved!",
+  "@solvedTitle": {
+    "description": "Title of the dialog shown when the puzzle is solved."
+  },
+  "solvedTime": "Time: {time}",
+  "@solvedTime": {
+    "description": "Play time in the victory dialog.",
+    "placeholders": {
+      "time": {
+        "type": "String",
+        "example": "12:34"
+      }
+    }
   }
 }

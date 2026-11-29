@@ -2,10 +2,12 @@ import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 import 'package:sudoku/features/game/game.dart';
 import 'package:sudoku/features/game/game_controller.dart';
+import 'package:sudoku/features/game/new_game.dart';
 import 'package:sudoku/features/game/widgets/action_bar.dart';
 import 'package:sudoku/features/game/widgets/board.dart';
 import 'package:sudoku/features/game/widgets/game_timer.dart';
 import 'package:sudoku/features/game/widgets/number_pad.dart';
+import 'package:sudoku/features/game/widgets/victory_dialog.dart';
 import 'package:sudoku/l10n/app_localizations.dart';
 import 'package:sudoku/l10n/difficulty_label.dart';
 
@@ -46,10 +48,12 @@ class _GameView extends StatefulWidget {
 class _GameViewState extends State<_GameView> {
   late final GameController _controller = context.read<GameController>();
   late final AppLifecycleListener _lifecycle;
+  bool _victoryShown = false;
 
   @override
   void initState() {
     super.initState();
+    _controller.addListener(_onGameChanged);
     // The timer runs only while the app is in the foreground.
     _lifecycle = AppLifecycleListener(onStateChange: _onLifecycleChange);
     final state = WidgetsBinding.instance.lifecycleState;
@@ -66,8 +70,25 @@ class _GameViewState extends State<_GameView> {
     }
   }
 
+  void _onGameChanged() {
+    if (!_controller.isWon || _victoryShown) return;
+    _victoryShown = true;
+    showDialog<void>(
+      context: context,
+      builder: (dialogContext) => VictoryDialog(
+        difficulty: _controller.game.puzzle.difficulty,
+        time: _controller.elapsed,
+        onNewGame: () {
+          Navigator.of(dialogContext).pop();
+          startNewGame(context, replace: true);
+        },
+      ),
+    );
+  }
+
   @override
   void dispose() {
+    _controller.removeListener(_onGameChanged);
     _lifecycle.dispose();
     super.dispose();
   }

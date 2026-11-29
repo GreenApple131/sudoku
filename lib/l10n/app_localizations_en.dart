@@ -47,4 +47,12 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get hint => 'Hint';
+
+  @override
+  String get solvedTitle => 'Solved!';
+
+  @override
+  String solvedTime(String time) {
+    return 'Time: $time';
+  }
 }

@@ -47,4 +47,12 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get hint => 'Підказка';
+
+  @override
+  String get solvedTitle => 'Розв\'язано!';
+
+  @override
+  String solvedTime(String time) {
+    return 'Час: $time';
+  }
 }

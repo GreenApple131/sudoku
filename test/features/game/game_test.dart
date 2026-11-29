@@ -276,4 +276,24 @@ void main() {
       expect(game.canUndo, isFalse);
     });
   });
+
+  group('solving', () {
+    test('a fresh game is not solved', () {
+      expect(Game.start(wikipedia()).isSolved, isFalse);
+    });
+
+    test('filling every cell with its solution digit solves it', () {
+      final game = Game.start(wikipedia());
+      for (var cell = 0; cell < Units.cellCount; cell++) {
+        if (game.isEditable(cell)) game.enter(cell, game.puzzle.solution[cell]);
+      }
+      expect(game.isSolved, isTrue);
+    });
+
+    test('a full board with a wrong digit is not solved', () {
+      final game = Game.start(almostSolved());
+      game.enter(firstEmptyCell, game.puzzle.solution[firstEmptyCell] % 9 + 1);
+      expect(game.isSolved, isFalse);
+    });
+  });
 }

@@ -61,6 +61,14 @@ final class Game {
 
   bool get canUndo => _history.isNotEmpty;
 
+  /// Whether every cell holds its solution digit.
+  bool get isSolved {
+    for (var cell = 0; cell < Units.cellCount; cell++) {
+      if (_values[cell] != puzzle.solution[cell]) return false;
+    }
+    return true;
+  }
+
   /// Puts [digit] into [cell] and removes the same note from the cell's
   /// row, column and box. Returns false if nothing changed.
   bool enter(int cell, int digit) {

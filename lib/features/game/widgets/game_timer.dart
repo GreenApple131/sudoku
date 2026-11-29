@@ -44,6 +44,8 @@ class _GameTimerState extends State<GameTimer> {
 
   @override
   Widget build(BuildContext context) {
+    // Rebuild once more when the game is won, to show the final time.
+    context.select<GameController, bool>((controller) => controller.isWon);
     final elapsed = context.read<GameController>().elapsed;
     return Text(
       formatPlayTime(elapsed),

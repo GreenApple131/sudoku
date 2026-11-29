@@ -49,8 +49,12 @@ class GameController extends ChangeNotifier {
 
   bool get isTimerRunning => _resumedAt != null;
 
-  /// Starts or continues the timer.
+  /// Whether the puzzle is solved; the game then accepts no more moves.
+  bool get isWon => game.isSolved;
+
+  /// Starts or continues the timer, unless the game is won.
   void resumeTimer() {
+    if (isWon) return;
     _resumedAt ??= _clock();
   }
 
@@ -65,12 +69,12 @@ class GameController extends ChangeNotifier {
 
   bool get canErase {
     final cell = _selected;
-    return cell != null && game.canErase(cell);
+    return !isWon && cell != null && game.canErase(cell);
   }
 
-  bool get canUndo => game.canUndo;
+  bool get canUndo => !isWon && game.canUndo;
 
-  bool get canHint => game.hintsLeft > 0;
+  bool get canHint => !isWon && game.hintsLeft > 0;
 
   void select(int cell) {
     if (_selected == cell) return;
@@ -86,27 +90,33 @@ class GameController extends ChangeNotifier {
   /// Puts [digit] into the selected cell, as a note in notes mode.
   void enterDigit(int digit) {
     final cell = _selected;
-    if (cell == null) return;
+    if (cell == null || isWon) return;
     final changed = _notesMode
         ? game.toggleNote(cell, digit)
         : game.enter(cell, digit);
-    if (changed) notifyListeners();
+    if (changed) _afterMove();
   }
 
   void erase() {
     final cell = _selected;
-    if (cell != null && game.erase(cell)) notifyListeners();
+    if (cell != null && canErase && game.erase(cell)) _afterMove();
   }
 
   void undo() {
-    if (game.undo()) notifyListeners();
+    if (canUndo && game.undo()) _afterMove();
   }
 
   /// Reveals the selected cell, or a random one, and selects it.
   void hint() {
+    if (!canHint) return;
     final cell = game.hint(nextInt: _random.nextInt, preferred: _selected);
     if (cell == null) return;
     _selected = cell;
+    _afterMove();
+  }
+
+  void _afterMove() {
+    if (isWon) pauseTimer();
     notifyListeners();
   }
 }

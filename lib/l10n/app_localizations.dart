@@ -175,6 +175,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Hint'**
   String get hint;
+
+  /// Title of the dialog shown when the puzzle is solved.
+  ///
+  /// In en, this message translates to:
+  /// **'Solved!'**
+  String get solvedTitle;
+
+  /// Play time in the victory dialog.
+  ///
+  /// In en, this message translates to:
+  /// **'Time: {time}'**
+  String solvedTime(String time);
 }
 
 class _AppLocalizationsDelegate

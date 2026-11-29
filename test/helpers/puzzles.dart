@@ -14,3 +14,17 @@ Puzzle wikipedia() => Puzzle(
 
 /// Index of the first empty cell of the Wikipedia puzzle: row 0, column 2.
 const firstEmptyCell = 2;
+
+/// The Wikipedia solution with only [missing] cells left empty.
+Puzzle almostSolved({List<int> missing = const [firstEmptyCell]}) {
+  var givens = Grid.parse(wikipediaSolution);
+  for (final cell in missing) {
+    givens = givens.withValue(cell, 0);
+  }
+  return Puzzle(
+    givens: givens,
+    solution: Grid.parse(wikipediaSolution),
+    difficulty: Difficulty.easy,
+    seed: 0,
+  );
+}
