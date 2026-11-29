@@ -7,6 +7,7 @@ final class Puzzle {
     required this.givens,
     required this.solution,
     required this.difficulty,
+    required this.seed,
   });
 
   /// The digits shown at the start; empty cells are 0.
@@ -16,4 +17,7 @@ final class Puzzle {
   final Grid solution;
 
   final Difficulty difficulty;
+
+  /// The seed this puzzle was generated from.
+  final int seed;
 }

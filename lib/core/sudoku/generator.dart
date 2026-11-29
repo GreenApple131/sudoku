@@ -1,9 +1,8 @@
-import 'dart:math';
-
 import 'package:sudoku/core/sudoku/difficulty.dart';
 import 'package:sudoku/core/sudoku/grid.dart';
 import 'package:sudoku/core/sudoku/logical_solver.dart';
 import 'package:sudoku/core/sudoku/puzzle.dart';
+import 'package:sudoku/core/sudoku/seeded_random.dart';
 import 'package:sudoku/core/sudoku/solver.dart';
 import 'package:sudoku/core/sudoku/units.dart';
 
@@ -19,22 +18,31 @@ abstract final class Generator {
   /// A cell stays cleared only if the solution remains unique and the
   /// puzzle does not become harder than requested. Attempts that end at the
   /// wrong level or clue count are discarded.
-  static Puzzle generate(Difficulty difficulty, Random random) {
+  ///
+  /// The same [seed] and [difficulty] always give the same puzzle.
+  static Puzzle generate(Difficulty difficulty, {required int seed}) {
+    // Mix the level into the seed so that levels sharing a seed do not
+    // start from the same grid.
+    final random = SeededRandom(seed ^ (difficulty.index << 32));
     for (var attempt = 0; attempt < maxAttempts; attempt++) {
-      final puzzle = _attempt(difficulty, random);
+      final puzzle = _attempt(difficulty, seed, random);
       if (puzzle != null) return puzzle;
     }
-    throw StateError('Could not generate a $difficulty puzzle.');
+    throw StateError('Could not generate a $difficulty puzzle (seed $seed).');
   }
 
-  static Puzzle? _attempt(Difficulty difficulty, Random random) {
+  static Puzzle? _attempt(
+    Difficulty difficulty,
+    int seed,
+    SeededRandom random,
+  ) {
     final solution = Solver.randomSolution(Grid.empty(), random.nextInt)!;
     // Aim for a random clue count within the range, for variety.
     final target =
         difficulty.minClues +
         random.nextInt(difficulty.maxClues - difficulty.minClues + 1);
-    final order = List.generate(Units.cellCount, (cell) => cell)
-      ..shuffle(random);
+    final order = List.generate(Units.cellCount, (cell) => cell);
+    random.shuffle(order);
 
     final cells = solution.toValues();
     var clues = Units.cellCount;
@@ -69,6 +77,7 @@ abstract final class Generator {
       givens: Grid.fromValues(cells),
       solution: solution,
       difficulty: difficulty,
+      seed: seed,
     );
   }
 }
