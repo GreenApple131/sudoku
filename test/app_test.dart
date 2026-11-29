@@ -11,9 +11,7 @@ void main() {
       expect(find.text('Sudoku'), findsOneWidget);
     });
 
-    testWidgets('uses Ukrainian for a Ukrainian system locale', (
-      tester,
-    ) async {
+    testWidgets('uses Ukrainian for a Ukrainian system locale', (tester) async {
       await pumpApp(tester, locale: const Locale('uk', 'UA'));
       expect(find.text('Судоку'), findsOneWidget);
     });
