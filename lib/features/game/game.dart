@@ -1,8 +1,11 @@
 import 'dart:typed_data';
 
+import 'package:sudoku/core/sudoku/difficulty.dart';
 import 'package:sudoku/core/sudoku/digit_mask.dart';
+import 'package:sudoku/core/sudoku/grid.dart';
 import 'package:sudoku/core/sudoku/puzzle.dart';
 import 'package:sudoku/core/sudoku/units.dart';
+import 'package:sudoku/services/json_fields.dart';
 
 /// A cell's contents before a move changed it.
 typedef CellSnapshot = ({int cell, int value, int notes});
@@ -13,7 +16,101 @@ typedef NextInt = int Function(int max);
 /// The state of one game: the puzzle and everything the player has done.
 final class Game {
   /// Starts a new game of [puzzle].
-  Game.start(this.puzzle) : _values = puzzle.givens.toValues();
+  Game.start(this.puzzle)
+    : _values = puzzle.givens.toValues(),
+      _notes = Uint16List(Units.cellCount),
+      _hinted = List.filled(Units.cellCount, false),
+      _history = [];
+
+  Game._restored(
+    this.puzzle,
+    this._values,
+    this._notes,
+    this._hinted,
+    this._history,
+  );
+
+  /// Restores a game saved with [toJson].
+  ///
+  /// Throws a [FormatException] if [json] is malformed or inconsistent, for
+  /// example when a given was changed or the game is already solved.
+  factory Game.fromJson(Object? json) {
+    final map = asJsonObject(json);
+    if (map.intField('version') != _jsonVersion) {
+      throw const FormatException('Unsupported saved game version');
+    }
+    final solution = Grid.parse(map.stringField('solution'));
+    final givens = Grid.parse(map.stringField('givens'));
+    final values = Grid.parse(map.stringField('values')).toValues();
+    if (!solution.isSolved) throw const FormatException('Invalid solution');
+
+    final hinted = List.filled(Units.cellCount, false);
+    for (final item in map.listField('hinted')) {
+      final cell = asJsonInt(item, min: 0, max: Units.cellCount - 1);
+      if (hinted[cell]) throw const FormatException('Duplicate hinted cell');
+      hinted[cell] = true;
+    }
+
+    for (var cell = 0; cell < Units.cellCount; cell++) {
+      final given = givens[cell];
+      final fixed = given != 0 || hinted[cell];
+      final expected = given != 0 ? given : solution[cell];
+      if (given != 0 && (given != solution[cell] || hinted[cell])) {
+        throw FormatException('Invalid given at cell $cell');
+      }
+      if (fixed && values[cell] != expected) {
+        throw FormatException('Fixed cell $cell was changed');
+      }
+    }
+
+    final notesList = map.listField('notes');
+    if (notesList.length != Units.cellCount) {
+      throw const FormatException('Expected notes for every cell');
+    }
+    final notes = Uint16List.fromList([
+      for (final item in notesList) asJsonInt(item, min: 0, max: DigitMask.all),
+    ]);
+
+    final history = <List<CellSnapshot>>[];
+    for (final item in map.listField('history')) {
+      final move = <CellSnapshot>[];
+      for (final snapshot in asJsonList(item)) {
+        final fields = asJsonList(snapshot);
+        if (fields.length != 3) throw const FormatException('Bad snapshot');
+        final cell = asJsonInt(fields[0], min: 0, max: Units.cellCount - 1);
+        if (givens[cell] != 0 || hinted[cell]) {
+          throw FormatException('History changes fixed cell $cell');
+        }
+        move.add((
+          cell: cell,
+          value: asJsonInt(fields[1], min: 0, max: 9),
+          notes: asJsonInt(fields[2], min: 0, max: DigitMask.all),
+        ));
+      }
+      if (move.isEmpty) throw const FormatException('Empty move');
+      history.add(move);
+    }
+
+    final game = Game._restored(
+      Puzzle(
+        givens: givens,
+        solution: solution,
+        difficulty: map.enumField('difficulty', Difficulty.values),
+        seed: map.intField('seed'),
+      ),
+      values,
+      notes,
+      hinted,
+      history,
+    );
+    if (game.hintsUsed > freeHints) {
+      throw const FormatException('Too many hints used');
+    }
+    if (game.isSolved) throw const FormatException('Game already solved');
+    return game;
+  }
+
+  static const int _jsonVersion = 1;
 
   /// Hints available in every game without watching an ad.
   static const int freeHints = 3;
@@ -21,12 +118,38 @@ final class Game {
   final Puzzle puzzle;
 
   final Uint8List _values;
-  final Uint16List _notes = Uint16List(Units.cellCount);
-  final List<bool> _hinted = List.filled(Units.cellCount, false);
-  int _hintsUsed = 0;
+  final Uint16List _notes;
+  final List<bool> _hinted;
 
   /// Each move as the cells it changed, in their state before the move.
-  final List<List<CellSnapshot>> _history = [];
+  final List<List<CellSnapshot>> _history;
+
+  int _revision = 0;
+
+  /// Increases with every change, so listeners can tell moves from other
+  /// notifications.
+  int get revision => _revision;
+
+  /// Everything needed to restore this game with [Game.fromJson].
+  Map<String, Object?> toJson() => {
+    'version': _jsonVersion,
+    'difficulty': puzzle.difficulty.name,
+    'seed': puzzle.seed,
+    'givens': puzzle.givens.toString(),
+    'solution': puzzle.solution.toString(),
+    'values': Grid.fromValues(_values).toString(),
+    'notes': _notes.toList(),
+    'hinted': [
+      for (var cell = 0; cell < Units.cellCount; cell++)
+        if (_hinted[cell]) cell,
+    ],
+    'history': [
+      for (final move in _history)
+        [
+          for (final (:cell, :value, :notes) in move) [cell, value, notes],
+        ],
+    ],
+  };
 
   /// The digit in [cell], 0 if it is empty.
   int valueAt(int cell) => _values[cell];
@@ -47,9 +170,9 @@ final class Game {
   bool isWrong(int cell) =>
       _values[cell] != 0 && _values[cell] != puzzle.solution[cell];
 
-  int get hintsUsed => _hintsUsed;
+  int get hintsUsed => _hinted.where((hinted) => hinted).length;
 
-  int get hintsLeft => freeHints - _hintsUsed;
+  int get hintsLeft => freeHints - hintsUsed;
 
   /// Whether a hint may reveal [cell]: it is editable and empty or wrong.
   bool canHintAt(int cell) =>
@@ -85,6 +208,7 @@ final class Game {
       }
     }
     _history.add(move);
+    _revision++;
     return true;
   }
 
@@ -94,6 +218,7 @@ final class Game {
     if (!isEditable(cell) || _values[cell] != 0) return false;
     _history.add([_snapshot(cell)]);
     _notes[cell] ^= DigitMask.of(digit);
+    _revision++;
     return true;
   }
 
@@ -106,6 +231,7 @@ final class Game {
     } else {
       _notes[cell] = 0;
     }
+    _revision++;
     return true;
   }
 
@@ -132,7 +258,6 @@ final class Game {
     _values[cell] = digit;
     _notes[cell] = 0;
     _hinted[cell] = true;
-    _hintsUsed++;
     final bit = DigitMask.of(digit);
     for (final peer in Units.peers[cell]) {
       _notes[peer] &= ~bit;
@@ -142,6 +267,7 @@ final class Game {
       move.removeWhere((snapshot) => snapshot.cell == cell);
     }
     _history.removeWhere((move) => move.isEmpty);
+    _revision++;
     return cell;
   }
 
@@ -152,6 +278,7 @@ final class Game {
       _values[cell] = value;
       _notes[cell] = notes;
     }
+    _revision++;
     return true;
   }
 

@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 import 'package:sudoku/features/game/game.dart';
 import 'package:sudoku/features/game/game_controller.dart';
 import 'package:sudoku/features/game/new_game.dart';
+import 'package:sudoku/features/game/saved_game_store.dart';
 import 'package:sudoku/features/game/widgets/action_bar.dart';
 import 'package:sudoku/features/game/widgets/board.dart';
 import 'package:sudoku/features/game/widgets/game_timer.dart';
@@ -11,15 +12,21 @@ import 'package:sudoku/features/game/widgets/victory_dialog.dart';
 import 'package:sudoku/l10n/app_localizations.dart';
 import 'package:sudoku/l10n/difficulty_label.dart';
 
+/// Plays [game], saving it after every move, when the app goes to the
+/// background and when the screen is left.
 class GameScreen extends StatelessWidget {
   const GameScreen({
     required this.game,
+    this.elapsed = Duration.zero,
     this.showErrors = true,
     this.clock,
     super.key,
   });
 
   final Game game;
+
+  /// Time already played, for a restored game.
+  final Duration elapsed;
 
   /// Whether wrong digits are marked on the board.
   final bool showErrors;
@@ -30,7 +37,7 @@ class GameScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return ChangeNotifierProvider(
-      create: (_) => GameController(game, clock: clock),
+      create: (_) => GameController(game, clock: clock, elapsed: elapsed),
       child: _GameView(showErrors: showErrors),
     );
   }
@@ -47,12 +54,20 @@ class _GameView extends StatefulWidget {
 
 class _GameViewState extends State<_GameView> {
   late final GameController _controller = context.read<GameController>();
+  late final SavedGameStore _savedGames = context.read<SavedGameStore>();
   late final AppLifecycleListener _lifecycle;
   bool _victoryShown = false;
+  int? _savedRevision;
 
   @override
   void initState() {
     super.initState();
+    // Saving right away replaces any older unfinished game. It waits for the
+    // first frame because the store notifies listeners such as the home
+    // screen, which must not happen during a build.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) _save();
+    });
     _controller.addListener(_onGameChanged);
     // The timer runs only while the app is in the foreground.
     _lifecycle = AppLifecycleListener(onStateChange: _onLifecycleChange);
@@ -67,12 +82,26 @@ class _GameViewState extends State<_GameView> {
       _controller.resumeTimer();
     } else {
       _controller.pauseTimer();
+      _save();
     }
   }
 
+  /// Saves the game unless it is finished.
+  void _save() {
+    if (_controller.isWon) return;
+    _savedRevision = _controller.game.revision;
+    _savedGames.save(_controller.game, _controller.elapsed).ignore();
+  }
+
   void _onGameChanged() {
-    if (!_controller.isWon || _victoryShown) return;
+    if (!_controller.isWon) {
+      // Selection changes notify too; save only when the game changed.
+      if (_controller.game.revision != _savedRevision) _save();
+      return;
+    }
+    if (_victoryShown) return;
     _victoryShown = true;
+    _savedGames.clear().ignore();
     showDialog<void>(
       context: context,
       builder: (dialogContext) => VictoryDialog(
@@ -88,6 +117,8 @@ class _GameViewState extends State<_GameView> {
 
   @override
   void dispose() {
+    // Keep the time played when leaving the screen.
+    _save();
     _controller.removeListener(_onGameChanged);
     _lifecycle.dispose();
     super.dispose();
