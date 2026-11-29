@@ -1,19 +1,46 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:sudoku/core/sudoku/difficulty.dart';
+import 'package:provider/provider.dart';
+import 'package:sudoku/features/game/game.dart';
+import 'package:sudoku/features/game/game_controller.dart';
+import 'package:sudoku/features/game/widgets/board.dart';
 import 'package:sudoku/l10n/app_localizations.dart';
 import 'package:sudoku/l10n/difficulty_label.dart';
 
 class GameScreen extends StatelessWidget {
-  const GameScreen({required this.difficulty, super.key});
+  const GameScreen({required this.game, super.key});
 
-  final Difficulty difficulty;
+  final Game game;
+
+  @override
+  Widget build(BuildContext context) {
+    return ChangeNotifierProvider(
+      create: (_) => GameController(game),
+      child: const _GameView(),
+    );
+  }
+}
+
+class _GameView extends StatelessWidget {
+  const _GameView();
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
+    final game = context.read<GameController>().game;
     return Scaffold(
-      appBar: AppBar(title: Text(difficulty.label(l10n))),
-      body: const SizedBox.expand(),
+      appBar: AppBar(title: Text(game.puzzle.difficulty.label(l10n))),
+      body: const SafeArea(
+        child: Column(
+          children: [
+            Expanded(
+              child: Padding(
+                padding: EdgeInsets.all(8),
+                child: Center(child: Board()),
+              ),
+            ),
+          ],
+        ),
+      ),
     );
   }
 }

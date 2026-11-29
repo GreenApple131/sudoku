@@ -24,7 +24,7 @@ void main() {
       await tester.pumpAndSettle();
 
       final game = tester.widget<GameScreen>(find.byType(GameScreen));
-      expect(game.difficulty, Difficulty.hard);
+      expect(game.game.puzzle.difficulty, Difficulty.hard);
       expect(find.widgetWithText(AppBar, 'Hard'), findsOneWidget);
     });
 
@@ -44,7 +44,7 @@ void main() {
         await tester.pumpAndSettle();
 
         final game = tester.widget<GameScreen>(find.byType(GameScreen));
-        expect(game.difficulty, difficulty);
+        expect(game.game.puzzle.difficulty, difficulty);
 
         await tester.pageBack();
         await tester.pumpAndSettle();

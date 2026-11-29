@@ -1,0 +1,175 @@
+import 'package:material_ui/material_ui.dart';
+import 'package:provider/provider.dart';
+import 'package:sudoku/core/sudoku/units.dart';
+import 'package:sudoku/features/game/game_controller.dart';
+import 'package:sudoku/theme/board_colors.dart';
+
+/// How a cell is highlighted relative to the selected cell.
+enum CellHighlight { none, related, sameDigit, selected }
+
+/// The 9×9 board. Fills the largest square that fits its constraints.
+class Board extends StatelessWidget {
+  const Board({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final controller = context.watch<GameController>();
+    final game = controller.game;
+    final colors = BoardColors.of(Theme.of(context).colorScheme);
+    final selected = controller.selected;
+    final selectedValue = selected == null ? 0 : game.valueAt(selected);
+
+    CellHighlight highlightOf(int cell) {
+      if (selected == null) return CellHighlight.none;
+      if (cell == selected) return CellHighlight.selected;
+      if (selectedValue != 0 && game.valueAt(cell) == selectedValue) {
+        return CellHighlight.sameDigit;
+      }
+      final related =
+          Units.rowOf[cell] == Units.rowOf[selected] ||
+          Units.colOf[cell] == Units.colOf[selected] ||
+          Units.boxOf[cell] == Units.boxOf[selected];
+      return related ? CellHighlight.related : CellHighlight.none;
+    }
+
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final side = constraints.biggest.shortestSide;
+        final cellSize = side / Units.size;
+        return SizedBox.square(
+          dimension: side,
+          child: Stack(
+            children: [
+              Column(
+                children: [
+                  for (final row in Units.rows)
+                    Row(
+                      children: [
+                        for (final cell in row)
+                          BoardCell(
+                            key: ValueKey('cell-$cell'),
+                            value: game.valueAt(cell),
+                            isGiven: game.isGiven(cell),
+                            highlight: highlightOf(cell),
+                            size: cellSize,
+                            colors: colors,
+                            onTap: () => controller.select(cell),
+                          ),
+                      ],
+                    ),
+                ],
+              ),
+              Positioned.fill(
+                child: IgnorePointer(
+                  child: CustomPaint(painter: _GridLinesPainter(colors)),
+                ),
+              ),
+            ],
+          ),
+        );
+      },
+    );
+  }
+}
+
+/// One cell of the board.
+class BoardCell extends StatelessWidget {
+  const BoardCell({
+    required this.value,
+    required this.isGiven,
+    required this.highlight,
+    required this.size,
+    required this.colors,
+    required this.onTap,
+    super.key,
+  });
+
+  final int value;
+  final bool isGiven;
+  final CellHighlight highlight;
+  final double size;
+  final BoardColors colors;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final background = switch (highlight) {
+      CellHighlight.none => colors.background,
+      CellHighlight.related => colors.related,
+      CellHighlight.sameDigit => colors.sameDigit,
+      CellHighlight.selected => colors.selected,
+    };
+    return GestureDetector(
+      behavior: HitTestBehavior.opaque,
+      onTap: onTap,
+      child: Container(
+        width: size,
+        height: size,
+        decoration: BoxDecoration(
+          color: background,
+          // The ring marks the selection by shape as well as by color.
+          border: highlight == CellHighlight.selected
+              ? Border.all(color: colors.selectionRing, width: 2)
+              : null,
+        ),
+        alignment: Alignment.center,
+        child: value == 0
+            ? null
+            : Text(
+                '$value',
+                textScaler: TextScaler.noScaling,
+                style: TextStyle(
+                  fontSize: size * 0.6,
+                  height: 1,
+                  fontWeight: isGiven ? FontWeight.w500 : FontWeight.w400,
+                  color: isGiven ? colors.givenText : colors.enteredText,
+                ),
+              ),
+      ),
+    );
+  }
+}
+
+class _GridLinesPainter extends CustomPainter {
+  _GridLinesPainter(this.colors);
+
+  final BoardColors colors;
+
+  static const double _thin = 1;
+  static const double _thick = 2.5;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final step = size.width / Units.size;
+    final thin = Paint()
+      ..color = colors.thinLine
+      ..strokeWidth = _thin;
+    final thick = Paint()
+      ..color = colors.thickLine
+      ..strokeWidth = _thick;
+
+    for (var i = 1; i < Units.size; i++) {
+      if (i % 3 == 0) continue;
+      final offset = i * step;
+      canvas
+        ..drawLine(Offset(offset, 0), Offset(offset, size.height), thin)
+        ..drawLine(Offset(0, offset), Offset(size.width, offset), thin);
+    }
+    for (var i = 3; i < Units.size; i += 3) {
+      final offset = i * step;
+      canvas
+        ..drawLine(Offset(offset, 0), Offset(offset, size.height), thick)
+        ..drawLine(Offset(0, offset), Offset(size.width, offset), thick);
+    }
+    final outline = Paint()
+      ..color = colors.thickLine
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = _thick;
+    canvas.drawRect((Offset.zero & size).deflate(_thick / 2), outline);
+  }
+
+  @override
+  bool shouldRepaint(_GridLinesPainter oldDelegate) =>
+      oldDelegate.colors.thinLine != colors.thinLine ||
+      oldDelegate.colors.thickLine != colors.thickLine;
+}
