@@ -19,7 +19,9 @@ class SavedGameStore extends ChangeNotifier {
   }
 
   final KeyValueStore _store;
-  late bool _hasSavedGame;
+
+  // Initialized before load(), which updates it when discarding bad data.
+  bool _hasSavedGame = false;
 
   bool get hasSavedGame => _hasSavedGame;
 
