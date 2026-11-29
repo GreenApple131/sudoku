@@ -18,7 +18,7 @@
 - [x] Запитати `applicationId`, якщо він невідомий
 - [x] `git init`, потім `flutter create --platforms android --project-name sudoku .` без `--overwrite`; перевірити, що наявні `.md` файли не змінені
 - [x] Встановити `applicationId`
-- [ ] Структура тек із README, суворий `analysis_options.yaml`
+- [x] Структура тек із README, суворий `analysis_options.yaml`
 - [ ] `.gitignore`: `key.properties`, `*.jks`, `*.keystore`
 - [ ] Світла й темна теми, локалізація uk/en
 - [ ] Порожні екрани та навігація між ними
