@@ -1,0 +1,39 @@
+{
+  "@@locale": "en",
+  "appTitle": "Sudoku",
+  "@appTitle": {
+    "description": "Application name shown on the home screen and in the task switcher."
+  },
+  "newGame": "New game",
+  "@newGame": {
+    "description": "Home screen button that starts a new puzzle."
+  },
+  "chooseDifficulty": "Choose difficulty",
+  "@chooseDifficulty": {
+    "description": "Title of the sheet where the player picks a difficulty level."
+  },
+  "difficultyEasy": "Easy",
+  "@difficultyEasy": {
+    "description": "Difficulty level name."
+  },
+  "difficultyMedium": "Medium",
+  "@difficultyMedium": {
+    "description": "Difficulty level name."
+  },
+  "difficultyHard": "Hard",
+  "@difficultyHard": {
+    "description": "Difficulty level name."
+  },
+  "difficultyExpert": "Expert",
+  "@difficultyExpert": {
+    "description": "Difficulty level name."
+  },
+  "statistics": "Statistics",
+  "@statistics": {
+    "description": "Home screen button and title of the statistics screen."
+  },
+  "settings": "Settings",
+  "@settings": {
+    "description": "Home screen button and title of the settings screen."
+  }
+}

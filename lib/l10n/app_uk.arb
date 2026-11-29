@@ -1,0 +1,12 @@
+{
+  "@@locale": "uk",
+  "appTitle": "Судоку",
+  "newGame": "Нова гра",
+  "chooseDifficulty": "Оберіть складність",
+  "difficultyEasy": "Легкий",
+  "difficultyMedium": "Середній",
+  "difficultyHard": "Складний",
+  "difficultyExpert": "Експерт",
+  "statistics": "Статистика",
+  "settings": "Налаштування"
+}
