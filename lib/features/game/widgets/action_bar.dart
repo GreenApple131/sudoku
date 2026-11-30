@@ -7,8 +7,8 @@ import 'package:sudoku/l10n/app_localizations.dart';
 class ActionBar extends StatelessWidget {
   const ActionBar({super.key});
 
-  /// A large system font enlarges labels and the hint count only up to this
-  /// factor, keeping them in proportion with the icons.
+  /// A large system font enlarges the labels only up to this factor, keeping
+  /// them in proportion with the icons.
   static const double maxTextScale = 1.5;
 
   @override
@@ -120,7 +120,12 @@ class ActionButton extends StatelessWidget {
               // Accent instead of the default error color: a count, not a
               // problem.
               Badge(
-                label: ExcludeSemantics(child: Text(text)),
+                // Part of the icon, which keeps its size with a large font;
+                // scaled, the count would cover the icon. Screen readers get
+                // the count from [badgeDescription].
+                label: ExcludeSemantics(
+                  child: Text(text, textScaler: TextScaler.noScaling),
+                ),
                 backgroundColor: scheme.primary,
                 textColor: scheme.onPrimary,
                 child: Icon(icon),

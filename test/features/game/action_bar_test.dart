@@ -137,4 +137,30 @@ void main() {
     expect(isEnabled(tester, hint), isFalse);
     expect(find.descendant(of: hint, matching: find.text('0')), findsOneWidget);
   });
+
+  testWidgets('a large font does not let the hint count outgrow the '
+      'lightbulb', (tester) async {
+    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+    // The pill around the count.
+    final badge = find
+        .ancestor(
+          of: find.descendant(of: hint, matching: find.text('3')),
+          matching: find.byType(Container),
+        )
+        .first;
+    final bulb = find.descendant(of: hint, matching: find.byType(Icon));
+    await pumpGame(tester, wikipedia());
+    final normal = tester.getSize(badge);
+
+    for (final scale in [1.3, 2.0]) {
+      tester.platformDispatcher.textScaleFactorTestValue = scale;
+      await tester.pumpAndSettle();
+
+      final size = tester.getSize(badge);
+      final icon = tester.getSize(bulb);
+      expect(size, normal, reason: 'at ${scale * 100}%');
+      // Only the height: the test font draws every digit as a wide square.
+      expect(size.height, lessThan(icon.height), reason: 'at ${scale * 100}%');
+    }
+  });
 }
