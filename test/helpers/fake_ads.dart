@@ -42,6 +42,9 @@ class FakeAdService extends AdService {
   /// When set, [start] waits for it, like a slow consent request.
   Completer<void>? startGate;
 
+  /// Called when [start] is, to see what the app had done by then.
+  void Function()? onStart;
+
   /// When set, [prepareRewarded] waits for it, like a slow network.
   Completer<void>? videoGate;
 
@@ -64,6 +67,7 @@ class FakeAdService extends AdService {
   @override
   Future<void> start() async {
     starts++;
+    onStart?.call();
     await startGate?.future;
   }
 

@@ -94,6 +94,12 @@ void main() {
   List<String> consentLog() =>
       sdk.log.where((call) => !call.startsWith('bannerSize')).toList();
 
+  test('creating the service touches no SDK, so it costs the start '
+      'nothing', () {
+    create(FakeSdk());
+    expect(sdk.log, isEmpty);
+  });
+
   group('on launch', () {
     test('a new user is asked first; ads start only after consent', () async {
       create(FakeSdk());
