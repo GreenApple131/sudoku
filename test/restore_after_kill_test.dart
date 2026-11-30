@@ -170,6 +170,55 @@ void main() {
     },
   );
 
+  testWidgets('a hint earned with a video survives a forced close', (
+    tester,
+  ) async {
+    tester.view.physicalSize =
+        const Size(412, 915) * tester.view.devicePixelRatio;
+    addTearDown(tester.view.resetPhysicalSize);
+    final store = await SharedPreferencesStore.open();
+    await SavedGameStore(store).save(Game.start(wikipedia()), Duration.zero);
+    await tester.pumpWidget(
+      SudokuApp(store: store, ads: FakeAdService(), generate: generateForTests),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Continue'));
+    await tester.pumpAndSettle();
+    for (var i = 0; i < Game.freeHints + 1; i++) {
+      await tester.tap(action('hint'));
+      await tester.pumpAndSettle();
+    }
+    await tester.tap(find.byKey(const ValueKey('watch-video')));
+    await tester.pumpAndSettle();
+    final game = tester.widget<GameScreen>(find.byType(GameScreen)).game;
+    final hinted = [
+      for (var c = 0; c < 81; c++)
+        if (game.isHinted(c)) c,
+    ];
+    expect(hinted, hasLength(Game.freeHints + 1));
+
+    // Killed right away, without going to the background first.
+    await killAndRestart(tester);
+    await tester.tap(find.text('Continue'));
+    await tester.pumpAndSettle();
+
+    final restored = tester.widget<GameScreen>(find.byType(GameScreen)).game;
+    expect(restored.earnedHints, 1);
+    expect([
+      for (var c = 0; c < 81; c++)
+        if (restored.isHinted(c)) c,
+    ], hinted);
+    // The next hint still takes a video.
+    expect(restored.hintsLeft, 0);
+    expect(
+      find.descendant(
+        of: action('hint'),
+        matching: find.byIcon(Icons.play_arrow),
+      ),
+      findsOneWidget,
+    );
+  });
+
   testWidgets('settings and statistics survive a forced close', (tester) async {
     final store = await SharedPreferencesStore.open();
     await SettingsController(store).setLanguage(AppLanguage.uk);
