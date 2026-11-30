@@ -101,4 +101,44 @@ class AppLocalizationsUk extends AppLocalizations {
   @override
   String get settingsShowErrorsDescription =>
       'Неправильні цифри позначаються червоним';
+
+  @override
+  String cellPosition(int row, int column) {
+    return 'Рядок $row, стовпець $column';
+  }
+
+  @override
+  String get cellEmpty => 'порожня';
+
+  @override
+  String cellNotes(String digits) {
+    return 'нотатки $digits';
+  }
+
+  @override
+  String get cellGiven => 'початкова';
+
+  @override
+  String get cellHinted => 'відкрита підказкою';
+
+  @override
+  String get cellMistake => 'помилка';
+
+  @override
+  String digitCompleted(int digit) {
+    return '$digit, усі розставлено';
+  }
+
+  @override
+  String hintsLeft(int count) {
+    return 'Залишилося підказок: $count';
+  }
+
+  @override
+  String playTime(String time) {
+    return 'Час: $time';
+  }
+
+  @override
+  String get statsNoValue => 'немає';
 }

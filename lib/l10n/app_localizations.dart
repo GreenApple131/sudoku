@@ -277,6 +277,66 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Wrong digits are marked in red'**
   String get settingsShowErrorsDescription;
+
+  /// Screen reader label of a board cell.
+  ///
+  /// In en, this message translates to:
+  /// **'Row {row}, column {column}'**
+  String cellPosition(int row, int column);
+
+  /// Screen reader: a board cell without a digit or notes.
+  ///
+  /// In en, this message translates to:
+  /// **'empty'**
+  String get cellEmpty;
+
+  /// Screen reader: notes written in a board cell.
+  ///
+  /// In en, this message translates to:
+  /// **'notes {digits}'**
+  String cellNotes(String digits);
+
+  /// Screen reader: the digit was filled at the start and cannot be changed.
+  ///
+  /// In en, this message translates to:
+  /// **'given'**
+  String get cellGiven;
+
+  /// Screen reader: the digit was revealed by a hint and cannot be changed.
+  ///
+  /// In en, this message translates to:
+  /// **'revealed by a hint'**
+  String get cellHinted;
+
+  /// Screen reader: the digit differs from the solution.
+  ///
+  /// In en, this message translates to:
+  /// **'mistake'**
+  String get cellMistake;
+
+  /// Screen reader label of a number pad digit that is already on the board nine times.
+  ///
+  /// In en, this message translates to:
+  /// **'{digit}, all placed'**
+  String digitCompleted(int digit);
+
+  /// Screen reader: number of free hints left in this game.
+  ///
+  /// In en, this message translates to:
+  /// **'Hints left: {count}'**
+  String hintsLeft(int count);
+
+  /// Screen reader label of the game timer.
+  ///
+  /// In en, this message translates to:
+  /// **'Time: {time}'**
+  String playTime(String time);
+
+  /// Screen reader: a statistic with no value yet, shown as a dash.
+  ///
+  /// In en, this message translates to:
+  /// **'none'**
+  String get statsNoValue;
 }
 
 class _AppLocalizationsDelegate

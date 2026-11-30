@@ -51,6 +51,7 @@ class ActionBar extends StatelessWidget {
               icon: Icons.lightbulb_outline,
               label: l10n.hint,
               badge: '${controller.game.hintsLeft}',
+              badgeDescription: l10n.hintsLeft(controller.game.hintsLeft),
               onPressed: controller.canHint ? controller.hint : null,
             ),
           ),
@@ -60,61 +61,74 @@ class ActionBar extends StatelessWidget {
   }
 }
 
-/// An icon with a label underneath; [selected] fills its background.
+/// An icon with a label underneath.
 class ActionButton extends StatelessWidget {
   const ActionButton({
     required this.icon,
     required this.label,
     required this.onPressed,
-    this.selected = false,
+    this.selected,
     this.badge,
+    this.badgeDescription,
     super.key,
   });
 
   final IconData icon;
   final String label;
   final VoidCallback? onPressed;
-  final bool selected;
+
+  /// For a toggle, whether it is on, which fills its background and is
+  /// announced by screen readers; `null` for a plain button.
+  final bool? selected;
 
   /// Short text shown on the icon, such as a count.
   final String? badge;
 
+  /// What screen readers say instead of [badge], after the label.
+  final String? badgeDescription;
+
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
+    final isOn = selected ?? false;
     return TextButton(
       onPressed: onPressed,
       style: TextButton.styleFrom(
         minimumSize: const Size(48, 56),
         padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 6),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-        backgroundColor: selected ? scheme.primaryContainer : null,
-        foregroundColor: selected ? scheme.onPrimaryContainer : null,
+        backgroundColor: isOn ? scheme.primaryContainer : null,
+        foregroundColor: isOn ? scheme.onPrimaryContainer : null,
       ),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          if (badge case final text?)
-            // Accent instead of the default error color: a count, not a problem.
-            Badge(
-              label: Text(text),
-              backgroundColor: scheme.primary,
-              textColor: scheme.onPrimary,
-              child: Icon(icon),
-            )
-          else
-            Icon(icon),
-          const SizedBox(height: 4),
-          // A label too long for the button shrinks instead of being cut.
-          FittedBox(
-            fit: BoxFit.scaleDown,
-            child: Text(
-              label,
-              maxLines: 1,
-              style: Theme.of(context).textTheme.labelMedium,
+      child: Semantics(
+        toggled: selected,
+        value: badgeDescription,
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            if (badge case final text?)
+              // Accent instead of the default error color: a count, not a
+              // problem.
+              Badge(
+                label: ExcludeSemantics(child: Text(text)),
+                backgroundColor: scheme.primary,
+                textColor: scheme.onPrimary,
+                child: Icon(icon),
+              )
+            else
+              Icon(icon),
+            const SizedBox(height: 4),
+            // A label too long for the button shrinks instead of being cut.
+            FittedBox(
+              fit: BoxFit.scaleDown,
+              child: Text(
+                label,
+                maxLines: 1,
+                style: Theme.of(context).textTheme.labelMedium,
+              ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }

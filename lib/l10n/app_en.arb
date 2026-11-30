@@ -125,5 +125,79 @@
   "settingsShowErrorsDescription": "Wrong digits are marked in red",
   "@settingsShowErrorsDescription": {
     "description": "Explanation under the show mistakes setting."
+  },
+  "cellPosition": "Row {row}, column {column}",
+  "@cellPosition": {
+    "description": "Screen reader label of a board cell.",
+    "placeholders": {
+      "row": {
+        "type": "int",
+        "example": "3"
+      },
+      "column": {
+        "type": "int",
+        "example": "5"
+      }
+    }
+  },
+  "cellEmpty": "empty",
+  "@cellEmpty": {
+    "description": "Screen reader: a board cell without a digit or notes."
+  },
+  "cellNotes": "notes {digits}",
+  "@cellNotes": {
+    "description": "Screen reader: notes written in a board cell.",
+    "placeholders": {
+      "digits": {
+        "type": "String",
+        "example": "1, 2, 5"
+      }
+    }
+  },
+  "cellGiven": "given",
+  "@cellGiven": {
+    "description": "Screen reader: the digit was filled at the start and cannot be changed."
+  },
+  "cellHinted": "revealed by a hint",
+  "@cellHinted": {
+    "description": "Screen reader: the digit was revealed by a hint and cannot be changed."
+  },
+  "cellMistake": "mistake",
+  "@cellMistake": {
+    "description": "Screen reader: the digit differs from the solution."
+  },
+  "digitCompleted": "{digit}, all placed",
+  "@digitCompleted": {
+    "description": "Screen reader label of a number pad digit that is already on the board nine times.",
+    "placeholders": {
+      "digit": {
+        "type": "int",
+        "example": "5"
+      }
+    }
+  },
+  "hintsLeft": "Hints left: {count}",
+  "@hintsLeft": {
+    "description": "Screen reader: number of free hints left in this game.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "2"
+      }
+    }
+  },
+  "playTime": "Time: {time}",
+  "@playTime": {
+    "description": "Screen reader label of the game timer.",
+    "placeholders": {
+      "time": {
+        "type": "String",
+        "example": "12:34"
+      }
+    }
+  },
+  "statsNoValue": "none",
+  "@statsNoValue": {
+    "description": "Screen reader: a statistic with no value yet, shown as a dash."
   }
 }

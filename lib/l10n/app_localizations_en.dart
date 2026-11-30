@@ -100,4 +100,44 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settingsShowErrorsDescription => 'Wrong digits are marked in red';
+
+  @override
+  String cellPosition(int row, int column) {
+    return 'Row $row, column $column';
+  }
+
+  @override
+  String get cellEmpty => 'empty';
+
+  @override
+  String cellNotes(String digits) {
+    return 'notes $digits';
+  }
+
+  @override
+  String get cellGiven => 'given';
+
+  @override
+  String get cellHinted => 'revealed by a hint';
+
+  @override
+  String get cellMistake => 'mistake';
+
+  @override
+  String digitCompleted(int digit) {
+    return '$digit, all placed';
+  }
+
+  @override
+  String hintsLeft(int count) {
+    return 'Hints left: $count';
+  }
+
+  @override
+  String playTime(String time) {
+    return 'Time: $time';
+  }
+
+  @override
+  String get statsNoValue => 'none';
 }

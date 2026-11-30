@@ -47,18 +47,22 @@ class _LevelCard extends StatelessWidget {
     String time(Duration? value) =>
         value == null ? _none : formatPlayTime(value);
 
-    Widget row(String label, String value) => Padding(
-      padding: const EdgeInsets.symmetric(vertical: 4),
-      child: Row(
-        children: [
-          Expanded(child: Text(label, style: textTheme.bodyLarge)),
-          Text(
-            value,
-            style: textTheme.bodyLarge?.copyWith(
-              fontFeatures: const [FontFeature.tabularFigures()],
+    // Each row is read as one phrase, such as "Best time, 9:12".
+    Widget row(String label, String value) => MergeSemantics(
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: 4),
+        child: Row(
+          children: [
+            Expanded(child: Text(label, style: textTheme.bodyLarge)),
+            Text(
+              value,
+              semanticsLabel: value == _none ? l10n.statsNoValue : null,
+              style: textTheme.bodyLarge?.copyWith(
+                fontFeatures: const [FontFeature.tabularFigures()],
+              ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
 
@@ -69,7 +73,10 @@ class _LevelCard extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(title, style: textTheme.titleMedium),
+            Semantics(
+              header: true,
+              child: Text(title, style: textTheme.titleMedium),
+            ),
             const SizedBox(height: 8),
             row(l10n.statsStarted, '${stats.started}'),
             row(l10n.statsCompleted, '${stats.completed}'),

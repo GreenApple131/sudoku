@@ -1,6 +1,6 @@
 // Checks the design principles from README on every screen, in both themes:
-// tap targets of at least 48 dp (board cells may be smaller) and readable
-// text contrast.
+// tap targets of at least 48 dp (board cells may be smaller), readable text
+// contrast and a TalkBack label on everything tappable.
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
@@ -21,6 +21,8 @@ Future<void> expectGuidelines(WidgetTester tester) async {
   final semantics = tester.ensureSemantics();
   await expectTapTargets(tester, except: find.byType(Board));
   await expectLater(tester, meetsGuideline(textContrastGuideline));
+  // Every tappable element has a label for TalkBack.
+  await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
   semantics.dispose();
 }
 

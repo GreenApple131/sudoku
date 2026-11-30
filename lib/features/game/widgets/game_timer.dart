@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 import 'package:sudoku/features/game/game_controller.dart';
+import 'package:sudoku/l10n/app_localizations.dart';
 
 /// Formats a play time as `m:ss`, or `h:mm:ss` from one hour on.
 String formatPlayTime(Duration duration) {
@@ -46,9 +47,10 @@ class _GameTimerState extends State<GameTimer> {
   Widget build(BuildContext context) {
     // Rebuild once more when the game is won, to show the final time.
     context.select<GameController, bool>((controller) => controller.isWon);
-    final elapsed = context.read<GameController>().elapsed;
+    final time = formatPlayTime(context.read<GameController>().elapsed);
     return Text(
-      formatPlayTime(elapsed),
+      time,
+      semanticsLabel: AppLocalizations.of(context).playTime(time),
       style: Theme.of(context).textTheme.titleMedium
           ?.copyWith(fontFeatures: const [FontFeature.tabularFigures()]),
     );

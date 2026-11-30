@@ -32,6 +32,14 @@ void main() {
         );
       });
 
+      // Completed digits on the number pad: no fill, so they sit on surface.
+      test('secondary text on surface meets WCAG AA (4.5:1)', () {
+        expect(
+          contrastRatio(scheme.onSurfaceVariant, scheme.surface),
+          greaterThanOrEqualTo(4.5),
+        );
+      });
+
       test('primary is distinguishable from surface (3:1)', () {
         expect(
           contrastRatio(scheme.primary, scheme.surface),

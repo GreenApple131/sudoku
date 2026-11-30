@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 import 'package:sudoku/features/game/game_controller.dart';
+import 'package:sudoku/l10n/app_localizations.dart';
 import 'package:sudoku/theme/app_theme.dart';
 
 /// Buttons for digits 1–9.
@@ -96,7 +97,12 @@ class DigitButton extends StatelessWidget {
           ? Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                Text('$digit', style: const TextStyle(fontSize: 22, height: 1)),
+                Text(
+                  '$digit',
+                  semanticsLabel: AppLocalizations.of(context)
+                      .digitCompleted(digit),
+                  style: const TextStyle(fontSize: 22, height: 1),
+                ),
                 const Icon(Icons.check, size: 16),
               ],
             )

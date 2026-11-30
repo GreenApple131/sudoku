@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 import 'package:sudoku/core/sudoku/digit_mask.dart';
 import 'package:sudoku/core/sudoku/units.dart';
 import 'package:sudoku/features/game/game_controller.dart';
+import 'package:sudoku/l10n/app_localizations.dart';
 import 'package:sudoku/theme/board_colors.dart';
 
 /// How a cell is highlighted relative to the selected cell.
@@ -52,9 +53,11 @@ class Board extends StatelessWidget {
                         for (final cell in row)
                           BoardCell(
                             key: ValueKey('cell-$cell'),
+                            index: cell,
                             value: game.valueAt(cell),
                             notes: game.notesAt(cell),
                             isGiven: game.isGiven(cell),
+                            isHinted: game.isHinted(cell),
                             isError: showErrors && game.isWrong(cell),
                             highlight: highlightOf(cell),
                             size: cellSize,
@@ -79,11 +82,16 @@ class Board extends StatelessWidget {
 }
 
 /// One cell of the board.
+///
+/// Screen readers announce it as one node: its position, then its digit or
+/// notes and state, for example "Row 1, column 3, 5, mistake".
 class BoardCell extends StatelessWidget {
   const BoardCell({
+    required this.index,
     required this.value,
     required this.notes,
     required this.isGiven,
+    required this.isHinted,
     required this.isError,
     required this.highlight,
     required this.size,
@@ -92,11 +100,14 @@ class BoardCell extends StatelessWidget {
     super.key,
   });
 
+  /// Position on the board, 0–80 in reading order.
+  final int index;
   final int value;
 
   /// Notes as a digit mask; shown only while [value] is 0.
   final int notes;
   final bool isGiven;
+  final bool isHinted;
 
   /// Marks a wrong digit with the error color and an underline.
   final bool isError;
@@ -105,50 +116,74 @@ class BoardCell extends StatelessWidget {
   final BoardColors colors;
   final VoidCallback onTap;
 
+  /// What a screen reader says about the cell's contents.
+  String _describe(AppLocalizations l10n) => [
+    if (value != 0)
+      '$value'
+    else if (notes != 0)
+      l10n.cellNotes(DigitMask.digits(notes).join(', '))
+    else
+      l10n.cellEmpty,
+    if (isGiven) l10n.cellGiven,
+    if (isHinted) l10n.cellHinted,
+    if (isError) l10n.cellMistake,
+  ].join(', ');
+
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     final background = switch (highlight) {
       CellHighlight.none => colors.background,
       CellHighlight.related => colors.related,
       CellHighlight.sameDigit => colors.sameDigit,
       CellHighlight.selected => colors.selected,
     };
-    return GestureDetector(
-      behavior: HitTestBehavior.opaque,
+    return Semantics(
+      container: true,
+      selected: highlight == CellHighlight.selected,
+      label: l10n.cellPosition(Units.rowOf[index] + 1, Units.colOf[index] + 1),
+      value: _describe(l10n),
       onTap: onTap,
-      child: Container(
-        width: size,
-        height: size,
-        decoration: BoxDecoration(
-          color: background,
-          // The ring marks the selection by shape as well as by color.
-          border: highlight == CellHighlight.selected
-              ? Border.all(color: colors.selectionRing, width: 2)
-              : null,
-        ),
-        alignment: Alignment.center,
-        child: value == 0
-            ? (notes == 0
-                  ? null
-                  : _Notes(notes: notes, size: size, colors: colors))
-            : Text(
-                '$value',
-                textScaler: TextScaler.noScaling,
-                style: TextStyle(
-                  fontSize: size * 0.6,
-                  height: 1,
-                  fontWeight: isGiven ? FontWeight.w500 : FontWeight.w400,
-                  color: isError
-                      ? colors.errorText
-                      : isGiven
-                      ? colors.givenText
-                      : colors.enteredText,
-                  // The underline marks errors by shape as well as color.
-                  decoration: isError ? TextDecoration.underline : null,
-                  decorationColor: colors.errorText,
-                  decorationThickness: 2.5,
+      // The value above already says what the texts inside would.
+      excludeSemantics: true,
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: onTap,
+        excludeFromSemantics: true,
+        child: Container(
+          width: size,
+          height: size,
+          decoration: BoxDecoration(
+            color: background,
+            // The ring marks the selection by shape as well as by color.
+            border: highlight == CellHighlight.selected
+                ? Border.all(color: colors.selectionRing, width: 2)
+                : null,
+          ),
+          alignment: Alignment.center,
+          child: value == 0
+              ? (notes == 0
+                    ? null
+                    : _Notes(notes: notes, size: size, colors: colors))
+              : Text(
+                  '$value',
+                  textScaler: TextScaler.noScaling,
+                  style: TextStyle(
+                    fontSize: size * 0.6,
+                    height: 1,
+                    fontWeight: isGiven ? FontWeight.w500 : FontWeight.w400,
+                    color: isError
+                        ? colors.errorText
+                        : isGiven
+                        ? colors.givenText
+                        : colors.enteredText,
+                    // The underline marks errors by shape as well as color.
+                    decoration: isError ? TextDecoration.underline : null,
+                    decorationColor: colors.errorText,
+                    decorationThickness: 2.5,
+                  ),
                 ),
-              ),
+        ),
       ),
     );
   }

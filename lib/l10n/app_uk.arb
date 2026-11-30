@@ -29,5 +29,15 @@
   "settingsFollowSystem": "Як у системі",
   "settingsLanguage": "Мова",
   "settingsShowErrors": "Показувати помилки",
-  "settingsShowErrorsDescription": "Неправильні цифри позначаються червоним"
+  "settingsShowErrorsDescription": "Неправильні цифри позначаються червоним",
+  "cellPosition": "Рядок {row}, стовпець {column}",
+  "cellEmpty": "порожня",
+  "cellNotes": "нотатки {digits}",
+  "cellGiven": "початкова",
+  "cellHinted": "відкрита підказкою",
+  "cellMistake": "помилка",
+  "digitCompleted": "{digit}, усі розставлено",
+  "hintsLeft": "Залишилося підказок: {count}",
+  "playTime": "Час: {time}",
+  "statsNoValue": "немає"
 }
