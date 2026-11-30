@@ -349,6 +349,48 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'How ads may use your data'**
   String get settingsPrivacyOptionsDescription;
+
+  /// Screen reader: on the hint button once the free hints are used up.
+  ///
+  /// In en, this message translates to:
+  /// **'Watch a video for a hint'**
+  String get hintForVideo;
+
+  /// Title of the dialog that offers a rewarded video for one more hint.
+  ///
+  /// In en, this message translates to:
+  /// **'Get a hint for a video?'**
+  String get videoHintTitle;
+
+  /// Text of the dialog that offers a rewarded video for one more hint.
+  ///
+  /// In en, this message translates to:
+  /// **'The free hints for this game are used up. Watch a short video to get one more.'**
+  String get videoHintMessage;
+
+  /// Button that starts the rewarded video.
+  ///
+  /// In en, this message translates to:
+  /// **'Watch'**
+  String get videoHintWatch;
+
+  /// Screen reader: the progress indicator while the video loads.
+  ///
+  /// In en, this message translates to:
+  /// **'Loading the video'**
+  String get videoHintLoading;
+
+  /// Message when no rewarded video can be shown, for example offline.
+  ///
+  /// In en, this message translates to:
+  /// **'The video is unavailable. Check your internet connection and try again later.'**
+  String get videoHintUnavailable;
+
+  /// Message when the video was closed before the reward.
+  ///
+  /// In en, this message translates to:
+  /// **'Watch the video to the end to get a hint.'**
+  String get videoHintNotEarned;
 }
 
 class _AppLocalizationsDelegate

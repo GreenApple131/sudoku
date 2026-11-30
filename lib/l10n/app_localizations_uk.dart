@@ -148,4 +148,28 @@ class AppLocalizationsUk extends AppLocalizations {
   @override
   String get settingsPrivacyOptionsDescription =>
       'Як реклама може використовувати ваші дані';
+
+  @override
+  String get hintForVideo => 'Підказка за перегляд відео';
+
+  @override
+  String get videoHintTitle => 'Підказка за відео?';
+
+  @override
+  String get videoHintMessage =>
+      'Безкоштовні підказки в цій грі закінчилися. Перегляньте коротке відео, щоб отримати ще одну.';
+
+  @override
+  String get videoHintWatch => 'Переглянути';
+
+  @override
+  String get videoHintLoading => 'Відео завантажується';
+
+  @override
+  String get videoHintUnavailable =>
+      'Відео недоступне. Перевірте з\'єднання з інтернетом і спробуйте пізніше.';
+
+  @override
+  String get videoHintNotEarned =>
+      'Щоб отримати підказку, додивіться відео до кінця.';
 }

@@ -131,11 +131,21 @@ void main() {
     expect(cellWidget(tester, selected.single).value, isNonZero);
   });
 
-  testWidgets('hint is disabled after three uses', (tester) async {
+  testWidgets('after three hints the button offers a video instead', (
+    tester,
+  ) async {
     await pumpGame(tester, wikipedia());
     await tapAll(tester, [hint, hint, hint]);
-    expect(isEnabled(tester, hint), isFalse);
-    expect(find.descendant(of: hint, matching: find.text('0')), findsOneWidget);
+    expect(isEnabled(tester, hint), isTrue);
+    expect(find.descendant(of: hint, matching: find.text('0')), findsNothing);
+    final play = find.descendant(
+      of: hint,
+      matching: find.byIcon(Icons.play_arrow),
+    );
+    expect(play, findsOneWidget);
+    // A circle no larger than the count's, so it covers no more of the bulb.
+    final badge = find.ancestor(of: play, matching: find.byType(Container));
+    expect(tester.getSize(badge.first), const Size(16, 16));
   });
 
   testWidgets('a large font does not let the hint count outgrow the '

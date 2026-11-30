@@ -14,6 +14,7 @@ import 'package:sudoku/features/settings/settings_controller.dart';
 import 'package:sudoku/features/stats/stats_store.dart';
 import 'package:sudoku/l10n/app_localizations.dart';
 import 'package:sudoku/l10n/difficulty_label.dart';
+import 'package:sudoku/services/ads/ad_service.dart';
 
 /// Plays [game], saving it after every move, when the app goes to the
 /// background and when the screen is left.
@@ -55,9 +56,11 @@ class _GameViewState extends State<_GameView> {
   late final GameController _controller = context.read<GameController>();
   late final SavedGameStore _savedGames = context.read<SavedGameStore>();
   late final StatsStore _stats = context.read<StatsStore>();
+  late final AdService _ads = context.read<AdService>();
   late final AppLifecycleListener _lifecycle;
   bool _victoryShown = false;
   int? _savedRevision;
+  int? _hintsLeft;
 
   @override
   void initState() {
@@ -68,6 +71,7 @@ class _GameViewState extends State<_GameView> {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted) _save();
     });
+    _prepareVideoIfNeeded();
     _controller.addListener(_onGameChanged);
     // The timer runs only while the app is in the foreground.
     _lifecycle = AppLifecycleListener(onStateChange: _onLifecycleChange);
@@ -93,8 +97,18 @@ class _GameViewState extends State<_GameView> {
     _savedGames.save(_controller.game, _controller.elapsed).ignore();
   }
 
+  /// Loads a video for the next hint as soon as the hints run out, so it is
+  /// ready when the player asks.
+  void _prepareVideoIfNeeded() {
+    final hintsLeft = _controller.game.hintsLeft;
+    if (hintsLeft == _hintsLeft) return;
+    _hintsLeft = hintsLeft;
+    if (_controller.needsVideoForHint) _ads.preloadRewarded();
+  }
+
   void _onGameChanged() {
     if (!_controller.isWon) {
+      _prepareVideoIfNeeded();
       // Selection changes notify too; save only when the game changed.
       if (_controller.game.revision != _savedRevision) _save();
       return;

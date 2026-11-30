@@ -76,6 +76,9 @@ class GameController extends ChangeNotifier {
 
   bool get canHint => !isWon && game.hintsLeft > 0;
 
+  /// Whether the next hint takes a video: every hint so far is used up.
+  bool get needsVideoForHint => !isWon && game.hintsLeft == 0;
+
   void select(int cell) {
     if (_selected == cell) return;
     _selected = cell;
@@ -112,6 +115,16 @@ class GameController extends ChangeNotifier {
     final cell = game.hint(nextInt: _random.nextInt, preferred: _selected);
     if (cell == null) return;
     _selected = cell;
+    _afterMove();
+  }
+
+  /// Credits a hint earned with a video and reveals it right away, as the
+  /// player asked for a hint.
+  void earnHint() {
+    if (isWon) return;
+    game.earnHint();
+    final cell = game.hint(nextInt: _random.nextInt, preferred: _selected);
+    if (cell != null) _selected = cell;
     _afterMove();
   }
 

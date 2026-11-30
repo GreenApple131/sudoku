@@ -14,7 +14,8 @@ import 'package:sudoku/theme/app_theme.dart';
 import 'fake_ads.dart';
 import 'generate.dart';
 
-/// Pumps a [GameScreen] for [puzzle] inside a localized app.
+/// Pumps a [GameScreen] for [puzzle], or for [game] when given, inside a
+/// localized app.
 ///
 /// [showErrors] is applied through the settings, as the user would. Ads
 /// come from [ads], a [FakeAdService] by default.
@@ -27,6 +28,7 @@ Future<void> pumpGame(
   Clock? clock,
   KeyValueStore? store,
   AdService? ads,
+  Game? game,
 }) async {
   tester.view.physicalSize = size * tester.view.devicePixelRatio;
   addTearDown(tester.view.resetPhysicalSize);
@@ -46,7 +48,7 @@ Future<void> pumpGame(
           ...GlobalMaterialLocalizations.delegates,
         ],
         supportedLocales: AppLocalizations.supportedLocales,
-        home: GameScreen(game: Game.start(puzzle), clock: clock),
+        home: GameScreen(game: game ?? Game.start(puzzle), clock: clock),
       ),
     ),
   );

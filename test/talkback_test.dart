@@ -172,6 +172,22 @@ void main() {
       );
     });
 
+    testWidgets('hint says a video gives the next one', (tester) async {
+      await pumpGame(tester, wikipedia());
+      for (var i = 0; i < 3; i++) {
+        await tap(tester, action('hint'));
+      }
+
+      expect(
+        tester.getSemantics(action('hint')),
+        isSemantics(
+          label: 'Hint',
+          value: 'Watch a video for a hint',
+          isEnabled: true,
+        ),
+      );
+    });
+
     testWidgets('the timer says what it shows', (tester) async {
       await pumpGame(tester, wikipedia());
 

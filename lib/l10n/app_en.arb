@@ -207,5 +207,33 @@
   "settingsPrivacyOptionsDescription": "How ads may use your data",
   "@settingsPrivacyOptionsDescription": {
     "description": "Explanation under the privacy options item."
+  },
+  "hintForVideo": "Watch a video for a hint",
+  "@hintForVideo": {
+    "description": "Screen reader: on the hint button once the free hints are used up."
+  },
+  "videoHintTitle": "Get a hint for a video?",
+  "@videoHintTitle": {
+    "description": "Title of the dialog that offers a rewarded video for one more hint."
+  },
+  "videoHintMessage": "The free hints for this game are used up. Watch a short video to get one more.",
+  "@videoHintMessage": {
+    "description": "Text of the dialog that offers a rewarded video for one more hint."
+  },
+  "videoHintWatch": "Watch",
+  "@videoHintWatch": {
+    "description": "Button that starts the rewarded video."
+  },
+  "videoHintLoading": "Loading the video",
+  "@videoHintLoading": {
+    "description": "Screen reader: the progress indicator while the video loads."
+  },
+  "videoHintUnavailable": "The video is unavailable. Check your internet connection and try again later.",
+  "@videoHintUnavailable": {
+    "description": "Message when no rewarded video can be shown, for example offline."
+  },
+  "videoHintNotEarned": "Watch the video to the end to get a hint.",
+  "@videoHintNotEarned": {
+    "description": "Message when the video was closed before the reward."
   }
 }

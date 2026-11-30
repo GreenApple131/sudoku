@@ -146,4 +146,27 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settingsPrivacyOptionsDescription => 'How ads may use your data';
+
+  @override
+  String get hintForVideo => 'Watch a video for a hint';
+
+  @override
+  String get videoHintTitle => 'Get a hint for a video?';
+
+  @override
+  String get videoHintMessage =>
+      'The free hints for this game are used up. Watch a short video to get one more.';
+
+  @override
+  String get videoHintWatch => 'Watch';
+
+  @override
+  String get videoHintLoading => 'Loading the video';
+
+  @override
+  String get videoHintUnavailable =>
+      'The video is unavailable. Check your internet connection and try again later.';
+
+  @override
+  String get videoHintNotEarned => 'Watch the video to the end to get a hint.';
 }

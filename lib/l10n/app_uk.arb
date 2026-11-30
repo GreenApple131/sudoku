@@ -41,5 +41,12 @@
   "playTime": "Час: {time}",
   "statsNoValue": "немає",
   "settingsPrivacyOptions": "Параметри конфіденційності",
-  "settingsPrivacyOptionsDescription": "Як реклама може використовувати ваші дані"
+  "settingsPrivacyOptionsDescription": "Як реклама може використовувати ваші дані",
+  "hintForVideo": "Підказка за перегляд відео",
+  "videoHintTitle": "Підказка за відео?",
+  "videoHintMessage": "Безкоштовні підказки в цій грі закінчилися. Перегляньте коротке відео, щоб отримати ще одну.",
+  "videoHintWatch": "Переглянути",
+  "videoHintLoading": "Відео завантажується",
+  "videoHintUnavailable": "Відео недоступне. Перевірте з'єднання з інтернетом і спробуйте пізніше.",
+  "videoHintNotEarned": "Щоб отримати підказку, додивіться відео до кінця."
 }

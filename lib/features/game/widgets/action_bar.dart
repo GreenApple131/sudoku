@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 import 'package:sudoku/features/game/game_controller.dart';
+import 'package:sudoku/features/game/video_hint.dart';
 import 'package:sudoku/l10n/app_localizations.dart';
 
 /// Undo, erase, notes and hint buttons.
@@ -19,12 +20,13 @@ class ActionBar extends StatelessWidget {
       (controller) => (
         controller.canUndo,
         controller.canErase,
-        controller.canHint,
+        controller.isWon,
         controller.notesMode,
         controller.game.hintsLeft,
       ),
     );
     final controller = context.read<GameController>();
+    final hintsLeft = controller.game.hintsLeft;
     return MediaQuery.withClampedTextScaling(
       maxScaleFactor: maxTextScale,
       child: Row(
@@ -60,9 +62,19 @@ class ActionBar extends StatelessWidget {
               key: const ValueKey('action-hint'),
               icon: Icons.lightbulb_outline,
               label: l10n.hint,
-              badge: '${controller.game.hintsLeft}',
-              badgeDescription: l10n.hintsLeft(controller.game.hintsLeft),
-              onPressed: controller.canHint ? controller.hint : null,
+              // Once the hints are used up, a play sign: the next one comes
+              // with a video.
+              badge: hintsLeft > 0
+                  ? Text('$hintsLeft')
+                  : const Icon(Icons.play_arrow),
+              badgeDescription: hintsLeft > 0
+                  ? l10n.hintsLeft(hintsLeft)
+                  : l10n.hintForVideo,
+              onPressed: controller.isWon
+                  ? null
+                  : controller.canHint
+                  ? controller.hint
+                  : () => offerVideoHint(context),
             ),
           ),
         ],
@@ -91,8 +103,8 @@ class ActionButton extends StatelessWidget {
   /// announced by screen readers; `null` for a plain button.
   final bool? selected;
 
-  /// Short text shown on the icon, such as a count.
-  final String? badge;
+  /// A count or a small icon shown on the icon.
+  final Widget? badge;
 
   /// What screen readers say instead of [badge], after the label.
   final String? badgeDescription;
@@ -116,18 +128,25 @@ class ActionButton extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            if (badge case final text?)
+            if (badge case final badge?)
               // Accent instead of the default error color: a count, not a
               // problem.
               Badge(
                 // Part of the icon, which keeps its size with a large font;
                 // scaled, the count would cover the icon. Screen readers get
-                // the count from [badgeDescription].
+                // it from [badgeDescription].
                 label: ExcludeSemantics(
-                  child: Text(text, textScaler: TextScaler.noScaling),
+                  child: MediaQuery.withNoTextScaling(
+                    child: IconTheme.merge(
+                      data: IconThemeData(color: scheme.onPrimary, size: 12),
+                      child: badge,
+                    ),
+                  ),
                 ),
                 backgroundColor: scheme.primary,
                 textColor: scheme.onPrimary,
+                // A digit or the play sign fits in a 16 dp circle.
+                padding: const EdgeInsets.symmetric(horizontal: 2),
                 child: Icon(icon),
               )
             else

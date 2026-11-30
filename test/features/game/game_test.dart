@@ -250,6 +250,28 @@ void main() {
       expect(game.hint(nextInt: first), isNull);
     });
 
+    test('one more can be earned with a video once they run out', () {
+      final game = Game.start(wikipedia());
+      for (var i = 0; i < 3; i++) {
+        game.hint(nextInt: first);
+      }
+
+      game.earnHint();
+      expect(game.earnedHints, 1);
+      expect(game.hintsLeft, 1);
+      expect(game.hint(nextInt: first), isNotNull);
+      expect(game.hintsLeft, 0);
+      expect(game.hintsUsed, 4);
+      expect(game.hint(nextInt: first), isNull);
+    });
+
+    test('an earned hint is a change to save', () {
+      final game = Game.start(wikipedia());
+      final before = game.revision;
+      game.earnHint();
+      expect(game.revision, greaterThan(before));
+    });
+
     test('remove the revealed digit from notes in its units', () {
       final game = Game.start(wikipedia());
       final digit = game.puzzle.solution[firstEmptyCell];

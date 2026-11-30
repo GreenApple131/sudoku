@@ -39,6 +39,7 @@ void expectSameState(Game actual, Game expected) {
     );
   }
   expect(actual.hintsLeft, expected.hintsLeft);
+  expect(actual.earnedHints, expected.earnedHints);
   expect(actual.canUndo, expected.canUndo);
 }
 
@@ -54,6 +55,31 @@ void main() {
     expectSameState(restored, game);
     expect(restored.hintsLeft, 2);
     expect(restored.isWrong(40), isTrue);
+  });
+
+  test('hints earned with videos survive a round trip', () {
+    final game = Game.start(wikipedia());
+    for (var i = 0; i < 4; i++) {
+      if (game.hintsLeft == 0) game.earnHint();
+      game.hint(nextInt: (_) => 0);
+    }
+    // Earned, but the app closed before it was used.
+    game.earnHint();
+
+    final restored = roundTrip(game);
+    expectSameState(restored, game);
+    expect(restored.earnedHints, 2);
+    expect(restored.hintsUsed, 4);
+    expect(restored.hintsLeft, 1);
+  });
+
+  test('a game saved before videos existed has no earned hints', () {
+    final json =
+        jsonDecode(jsonEncode(playedGame().toJson())) as Map<String, Object?>
+          ..remove('earnedHints');
+    final restored = Game.fromJson(json);
+    expect(restored.earnedHints, 0);
+    expect(restored.hintsLeft, 2);
   });
 
   test('undo works the same after restoring', () {

@@ -70,6 +70,11 @@ void main() {
           gameOf(save)['hinted'] = [firstEmptyCell + 1],
       'duplicate hint': (save) => gameOf(save)['hinted'] = [40, 40],
       'hint outside the board': (save) => gameOf(save)['hinted'] = [81],
+      'negative earned hints': (save) => gameOf(save)['earnedHints'] = -1,
+      'earned hints are text': (save) => gameOf(save)['earnedHints'] = '1',
+      'earned hints are null': (save) => gameOf(save)['earnedHints'] = null,
+      'more earned hints than cells': (save) =>
+          gameOf(save)['earnedHints'] = 82,
       'too few notes': (save) => gameOf(save)['notes'] = [0, 0],
       'note mask too large': (save) =>
           gameOf(save)['notes'] = List.filled(81, 1024),
@@ -93,6 +98,20 @@ void main() {
         expectDiscarded(jsonEncode(save));
       });
     }
+  });
+
+  test('more hints than free and earned ones are discarded', () {
+    final game = Game.start(wikipedia());
+    for (var i = 0; i < 4; i++) {
+      if (game.hintsLeft == 0) game.earnHint();
+      game.hint(nextInt: (_) => 0);
+    }
+    final json = game.toJson();
+    final valid = jsonEncode({'game': json, 'elapsedMs': 0});
+    expect(storeWith(valid).store.load(), isNotNull);
+
+    json['earnedHints'] = 0;
+    expectDiscarded(jsonEncode({'game': json, 'elapsedMs': 0}));
   });
 
   test('a solved game is discarded', () {

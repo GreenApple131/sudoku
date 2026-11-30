@@ -79,6 +79,18 @@ void main() {
         await expectGuidelines(tester);
       });
 
+      testWidgets('video hint offer', (tester) async {
+        await pumpGame(tester, wikipedia(), brightness: brightness);
+        for (var i = 0; i < 3; i++) {
+          await tapAndSettle(tester, byKey('action-hint'));
+        }
+        // The play sign on the hint button.
+        await expectGuidelines(tester);
+        await tapAndSettle(tester, byKey('action-hint'));
+        expect(byKey('watch-video'), findsOneWidget);
+        await expectGuidelines(tester);
+      });
+
       testWidgets('game with completed digits', (tester) async {
         await pumpGame(
           tester,

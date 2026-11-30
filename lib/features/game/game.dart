@@ -20,7 +20,8 @@ final class Game {
     : _values = puzzle.givens.toValues(),
       _notes = Uint16List(Units.cellCount),
       _hinted = List.filled(Units.cellCount, false),
-      _history = [];
+      _history = [],
+      _earnedHints = 0;
 
   Game._restored(
     this.puzzle,
@@ -28,6 +29,7 @@ final class Game {
     this._notes,
     this._hinted,
     this._history,
+    this._earnedHints,
   );
 
   /// Restores a game saved with [toJson].
@@ -91,6 +93,11 @@ final class Game {
       history.add(move);
     }
 
+    // Saves from before rewarded videos have no earned hints.
+    final earnedHints = map.containsKey('earnedHints')
+        ? map.intField('earnedHints', min: 0, max: Units.cellCount)
+        : 0;
+
     final game = Game._restored(
       Puzzle(
         givens: givens,
@@ -102,8 +109,9 @@ final class Game {
       notes,
       hinted,
       history,
+      earnedHints,
     );
-    if (game.hintsUsed > freeHints) {
+    if (game.hintsUsed > freeHints + earnedHints) {
       throw const FormatException('Too many hints used');
     }
     if (game.isSolved) throw const FormatException('Game already solved');
@@ -124,6 +132,8 @@ final class Game {
   /// Each move as the cells it changed, in their state before the move.
   final List<List<CellSnapshot>> _history;
 
+  int _earnedHints;
+
   int _revision = 0;
 
   /// Increases with every change, so listeners can tell moves from other
@@ -143,6 +153,7 @@ final class Game {
       for (var cell = 0; cell < Units.cellCount; cell++)
         if (_hinted[cell]) cell,
     ],
+    'earnedHints': _earnedHints,
     'history': [
       for (final move in _history)
         [
@@ -172,7 +183,16 @@ final class Game {
 
   int get hintsUsed => _hinted.where((hinted) => hinted).length;
 
-  int get hintsLeft => freeHints - hintsUsed;
+  /// Hints earned by watching videos, on top of [freeHints].
+  int get earnedHints => _earnedHints;
+
+  int get hintsLeft => freeHints + _earnedHints - hintsUsed;
+
+  /// Adds a hint earned by watching a video. It cannot be undone.
+  void earnHint() {
+    _earnedHints++;
+    _revision++;
+  }
 
   /// Whether a hint may reveal [cell]: it is editable and empty or wrong.
   bool canHintAt(int cell) =>

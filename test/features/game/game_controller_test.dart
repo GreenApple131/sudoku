@@ -71,4 +71,51 @@ void main() {
       expect(controller.isTimerRunning, isFalse);
     });
   });
+
+  group('hints for videos', () {
+    test('are needed once the free hints are used up', () {
+      final controller = GameController(Game.start(wikipedia()));
+      for (var i = 0; i < Game.freeHints; i++) {
+        expect(controller.needsVideoForHint, isFalse);
+        controller.hint();
+      }
+      expect(controller.canHint, isFalse);
+      expect(controller.needsVideoForHint, isTrue);
+    });
+
+    test('an earned hint is credited and revealed in the selected cell', () {
+      final controller = GameController(Game.start(wikipedia()));
+      for (var i = 0; i < Game.freeHints; i++) {
+        controller.hint();
+      }
+      // The free hints went to random cells; pick one still needing a hint.
+      final target = [
+        for (var cell = 0; cell < 81; cell++)
+          if (controller.game.canHintAt(cell)) cell,
+      ].last;
+      controller.select(target);
+      var notified = 0;
+      controller.addListener(() => notified++);
+
+      controller.earnHint();
+
+      final game = controller.game;
+      expect(game.earnedHints, 1);
+      expect(game.isHinted(target), isTrue);
+      expect(game.valueAt(target), game.puzzle.solution[target]);
+      expect(controller.selected, target);
+      expect(game.hintsLeft, 0);
+      expect(controller.needsVideoForHint, isTrue);
+      expect(notified, 1);
+    });
+
+    test('are not needed or credited after a win', () {
+      final controller = GameController(Game.start(almostSolved()))..hint();
+      expect(controller.isWon, isTrue);
+      expect(controller.needsVideoForHint, isFalse);
+
+      controller.earnHint();
+      expect(controller.game.earnedHints, 0);
+    });
+  });
 }
