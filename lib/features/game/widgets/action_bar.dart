@@ -7,48 +7,55 @@ import 'package:sudoku/l10n/app_localizations.dart';
 class ActionBar extends StatelessWidget {
   const ActionBar({super.key});
 
+  /// A large system font enlarges labels and the hint count only up to this
+  /// factor, keeping them in proportion with the icons.
+  static const double maxTextScale = 1.5;
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final controller = context.watch<GameController>();
-    return Row(
-      children: [
-        Expanded(
-          child: ActionButton(
-            key: const ValueKey('action-undo'),
-            icon: Icons.undo,
-            label: l10n.undo,
-            onPressed: controller.canUndo ? controller.undo : null,
+    return MediaQuery.withClampedTextScaling(
+      maxScaleFactor: maxTextScale,
+      child: Row(
+        children: [
+          Expanded(
+            child: ActionButton(
+              key: const ValueKey('action-undo'),
+              icon: Icons.undo,
+              label: l10n.undo,
+              onPressed: controller.canUndo ? controller.undo : null,
+            ),
           ),
-        ),
-        Expanded(
-          child: ActionButton(
-            key: const ValueKey('action-erase'),
-            icon: Icons.backspace_outlined,
-            label: l10n.erase,
-            onPressed: controller.canErase ? controller.erase : null,
+          Expanded(
+            child: ActionButton(
+              key: const ValueKey('action-erase'),
+              icon: Icons.backspace_outlined,
+              label: l10n.erase,
+              onPressed: controller.canErase ? controller.erase : null,
+            ),
           ),
-        ),
-        Expanded(
-          child: ActionButton(
-            key: const ValueKey('action-notes'),
-            // Filled vs outlined icon: the state is not shown by color alone.
-            icon: controller.notesMode ? Icons.edit : Icons.edit_outlined,
-            label: l10n.notes,
-            selected: controller.notesMode,
-            onPressed: controller.toggleNotesMode,
+          Expanded(
+            child: ActionButton(
+              key: const ValueKey('action-notes'),
+              // Filled vs outlined icon: the state is not shown by color alone.
+              icon: controller.notesMode ? Icons.edit : Icons.edit_outlined,
+              label: l10n.notes,
+              selected: controller.notesMode,
+              onPressed: controller.toggleNotesMode,
+            ),
           ),
-        ),
-        Expanded(
-          child: ActionButton(
-            key: const ValueKey('action-hint'),
-            icon: Icons.lightbulb_outline,
-            label: l10n.hint,
-            badge: '${controller.game.hintsLeft}',
-            onPressed: controller.canHint ? controller.hint : null,
+          Expanded(
+            child: ActionButton(
+              key: const ValueKey('action-hint'),
+              icon: Icons.lightbulb_outline,
+              label: l10n.hint,
+              badge: '${controller.game.hintsLeft}',
+              onPressed: controller.canHint ? controller.hint : null,
+            ),
           ),
-        ),
-      ],
+        ],
+      ),
     );
   }
 }
@@ -98,11 +105,14 @@ class ActionButton extends StatelessWidget {
           else
             Icon(icon),
           const SizedBox(height: 4),
-          Text(
-            label,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: Theme.of(context).textTheme.labelMedium,
+          // A label too long for the button shrinks instead of being cut.
+          FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Text(
+              label,
+              maxLines: 1,
+              style: Theme.of(context).textTheme.labelMedium,
+            ),
           ),
         ],
       ),

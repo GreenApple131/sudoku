@@ -30,6 +30,9 @@ Future<void> startNewGame(BuildContext context, {bool replace = false}) async {
   final difficulty = await showModalBottomSheet<Difficulty>(
     context: context,
     showDragHandle: true,
+    // Lets the sheet grow past half the screen with a large system font.
+    isScrollControlled: true,
+    useSafeArea: true,
     builder: (_) => const DifficultySheet(),
   );
   if (difficulty == null || !context.mounted) return;
@@ -77,22 +80,24 @@ class DifficultySheet extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     return SafeArea(
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Padding(
-            padding: const EdgeInsets.only(bottom: 8),
-            child: Text(
-              l10n.chooseDifficulty,
-              style: Theme.of(context).textTheme.titleMedium,
+      child: SingleChildScrollView(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Padding(
+              padding: const EdgeInsets.only(bottom: 8),
+              child: Text(
+                l10n.chooseDifficulty,
+                style: Theme.of(context).textTheme.titleMedium,
+              ),
             ),
-          ),
-          for (final difficulty in Difficulty.values)
-            ListTile(
-              title: Text(difficulty.label(l10n)),
-              onTap: () => Navigator.of(context).pop(difficulty),
-            ),
-        ],
+            for (final difficulty in Difficulty.values)
+              ListTile(
+                title: Text(difficulty.label(l10n)),
+                onTap: () => Navigator.of(context).pop(difficulty),
+              ),
+          ],
+        ),
       ),
     );
   }

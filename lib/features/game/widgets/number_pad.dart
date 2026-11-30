@@ -13,6 +13,10 @@ class NumberPad extends StatelessWidget {
   static const double buttonHeight = 56;
   static const double _gap = 4;
 
+  /// The digits are already large, so a large system font enlarges them
+  /// only up to this factor and they stay inside [buttonHeight].
+  static const double maxTextScale = 1.5;
+
   @override
   Widget build(BuildContext context) {
     final controller = context.watch<GameController>();
@@ -29,31 +33,34 @@ class NumberPad extends StatelessWidget {
       ),
     );
 
-    return LayoutBuilder(
-      builder: (context, constraints) {
-        final oneRowWidth = (constraints.maxWidth - 8 * _gap) / 9;
-        if (oneRowWidth >= AppTheme.minTapTarget) {
-          return Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [for (var d = 1; d <= 9; d++) button(d, oneRowWidth)],
-          );
-        }
-        final width = (constraints.maxWidth - 4 * _gap) / 5;
-        return Column(
-          children: [
-            Row(
+    return MediaQuery.withClampedTextScaling(
+      maxScaleFactor: maxTextScale,
+      child: LayoutBuilder(
+        builder: (context, constraints) {
+          final oneRowWidth = (constraints.maxWidth - 8 * _gap) / 9;
+          if (oneRowWidth >= AppTheme.minTapTarget) {
+            return Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [for (var d = 1; d <= 5; d++) button(d, width)],
-            ),
-            const SizedBox(height: _gap),
-            Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              spacing: _gap,
-              children: [for (var d = 6; d <= 9; d++) button(d, width)],
-            ),
-          ],
-        );
-      },
+              children: [for (var d = 1; d <= 9; d++) button(d, oneRowWidth)],
+            );
+          }
+          final width = (constraints.maxWidth - 4 * _gap) / 5;
+          return Column(
+            children: [
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [for (var d = 1; d <= 5; d++) button(d, width)],
+              ),
+              const SizedBox(height: _gap),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                spacing: _gap,
+                children: [for (var d = 6; d <= 9; d++) button(d, width)],
+              ),
+            ],
+          );
+        },
+      ),
     );
   }
 }

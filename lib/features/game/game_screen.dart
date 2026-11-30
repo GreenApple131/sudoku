@@ -49,6 +49,8 @@ class _GameView extends StatefulWidget {
 }
 
 class _GameViewState extends State<_GameView> {
+  static const double _maxControlsWidth = 600;
+
   late final GameController _controller = context.read<GameController>();
   late final SavedGameStore _savedGames = context.read<SavedGameStore>();
   late final StatsStore _stats = context.read<StatsStore>();
@@ -152,13 +154,22 @@ class _GameViewState extends State<_GameView> {
                 ),
               ),
             ),
-            const Padding(
-              padding: EdgeInsets.symmetric(horizontal: 8),
-              child: ActionBar(),
-            ),
-            const Padding(
-              padding: EdgeInsets.fromLTRB(8, 8, 8, 16),
-              child: NumberPad(),
+            // On tablets the controls stay within thumb reach of each other
+            // instead of stretching across the screen.
+            ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: _maxControlsWidth),
+              child: const Column(
+                children: [
+                  Padding(
+                    padding: EdgeInsets.symmetric(horizontal: 8),
+                    child: ActionBar(),
+                  ),
+                  Padding(
+                    padding: EdgeInsets.fromLTRB(8, 8, 8, 16),
+                    child: NumberPad(),
+                  ),
+                ],
+              ),
             ),
           ],
         ),
