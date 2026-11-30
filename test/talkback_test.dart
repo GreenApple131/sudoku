@@ -3,7 +3,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:sudoku/core/sudoku/difficulty.dart';
 import 'package:sudoku/features/game/widgets/board.dart';
-import 'package:sudoku/features/game/widgets/game_timer.dart';
 import 'package:sudoku/features/stats/stats_store.dart';
 import 'package:sudoku/services/key_value_store.dart';
 
@@ -176,10 +175,7 @@ void main() {
     testWidgets('the timer says what it shows', (tester) async {
       await pumpGame(tester, wikipedia());
 
-      expect(
-        tester.getSemantics(find.byType(GameTimer)),
-        isSemantics(label: 'Time: 0:00'),
-      );
+      expect(find.semantics.byLabel('Time: 0:00'), findsOne);
     });
   });
 

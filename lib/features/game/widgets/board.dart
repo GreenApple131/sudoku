@@ -18,7 +18,12 @@ class Board extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final controller = context.watch<GameController>();
+    // Rebuilds only when a move or the selection changes the board, not for
+    // the notes switch or other controller updates.
+    context.select<GameController, (int, int?)>(
+      (controller) => (controller.game.revision, controller.selected),
+    );
+    final controller = context.read<GameController>();
     final game = controller.game;
     final colors = BoardColors.of(Theme.of(context).colorScheme);
     final selected = controller.selected;
@@ -41,39 +46,43 @@ class Board extends StatelessWidget {
       builder: (context, constraints) {
         final side = constraints.biggest.shortestSide;
         final cellSize = side / Units.size;
-        return SizedBox.square(
-          dimension: side,
-          child: Stack(
-            children: [
-              Column(
-                children: [
-                  for (final row in Units.rows)
-                    Row(
-                      children: [
-                        for (final cell in row)
-                          BoardCell(
-                            key: ValueKey('cell-$cell'),
-                            index: cell,
-                            value: game.valueAt(cell),
-                            notes: game.notesAt(cell),
-                            isGiven: game.isGiven(cell),
-                            isHinted: game.isHinted(cell),
-                            isError: showErrors && game.isWrong(cell),
-                            highlight: highlightOf(cell),
-                            size: cellSize,
-                            colors: colors,
-                            onTap: () => controller.select(cell),
-                          ),
-                      ],
-                    ),
-                ],
-              ),
-              Positioned.fill(
-                child: IgnorePointer(
-                  child: CustomPaint(painter: _GridLinesPainter(colors)),
+        // Its own layer: the timer, button ripples and other changes around
+        // the board do not repaint its 81 cells.
+        return RepaintBoundary(
+          child: SizedBox.square(
+            dimension: side,
+            child: Stack(
+              children: [
+                Column(
+                  children: [
+                    for (final row in Units.rows)
+                      Row(
+                        children: [
+                          for (final cell in row)
+                            BoardCell(
+                              key: ValueKey('cell-$cell'),
+                              index: cell,
+                              value: game.valueAt(cell),
+                              notes: game.notesAt(cell),
+                              isGiven: game.isGiven(cell),
+                              isHinted: game.isHinted(cell),
+                              isError: showErrors && game.isWrong(cell),
+                              highlight: highlightOf(cell),
+                              size: cellSize,
+                              colors: colors,
+                              onTap: () => controller.select(cell),
+                            ),
+                        ],
+                      ),
+                  ],
                 ),
-              ),
-            ],
+                Positioned.fill(
+                  child: IgnorePointer(
+                    child: CustomPaint(painter: _GridLinesPainter(colors)),
+                  ),
+                ),
+              ],
+            ),
           ),
         );
       },

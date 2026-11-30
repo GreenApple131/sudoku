@@ -20,7 +20,11 @@ class NumberPad extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final controller = context.watch<GameController>();
+    // Completed digits change only with a move, not with the selection.
+    context.select<GameController, int>(
+      (controller) => controller.game.revision,
+    );
+    final controller = context.read<GameController>();
     final game = controller.game;
 
     Widget button(int digit, double width) => SizedBox(

@@ -14,7 +14,17 @@ class ActionBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final controller = context.watch<GameController>();
+    // Rebuilds only when a button's state changes.
+    context.select<GameController, (bool, bool, bool, bool, int)>(
+      (controller) => (
+        controller.canUndo,
+        controller.canErase,
+        controller.canHint,
+        controller.notesMode,
+        controller.game.hintsLeft,
+      ),
+    );
+    final controller = context.read<GameController>();
     return MediaQuery.withClampedTextScaling(
       maxScaleFactor: maxTextScale,
       child: Row(

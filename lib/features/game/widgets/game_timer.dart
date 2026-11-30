@@ -48,11 +48,14 @@ class _GameTimerState extends State<GameTimer> {
     // Rebuild once more when the game is won, to show the final time.
     context.select<GameController, bool>((controller) => controller.isWon);
     final time = formatPlayTime(context.read<GameController>().elapsed);
-    return Text(
-      time,
-      semanticsLabel: AppLocalizations.of(context).playTime(time),
-      style: Theme.of(context).textTheme.titleMedium
-          ?.copyWith(fontFeatures: const [FontFeature.tabularFigures()]),
+    // Its own layer, so the tick every second repaints only the time.
+    return RepaintBoundary(
+      child: Text(
+        time,
+        semanticsLabel: AppLocalizations.of(context).playTime(time),
+        style: Theme.of(context).textTheme.titleMedium
+            ?.copyWith(fontFeatures: const [FontFeature.tabularFigures()]),
+      ),
     );
   }
 }
