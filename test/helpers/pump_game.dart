@@ -17,6 +17,7 @@ Future<void> pumpGame(
   WidgetTester tester,
   Puzzle puzzle, {
   Size size = const Size(412, 915),
+  Brightness brightness = Brightness.light,
   bool showErrors = true,
   Clock? clock,
   KeyValueStore? store,
@@ -29,7 +30,9 @@ Future<void> pumpGame(
     AppProviders(
       store: storage,
       child: MaterialApp(
-        theme: AppTheme.light(),
+        theme: brightness == Brightness.dark
+            ? AppTheme.dark()
+            : AppTheme.light(),
         localizationsDelegates: const [
           AppLocalizations.delegate,
           ...GlobalMaterialLocalizations.delegates,

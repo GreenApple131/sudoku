@@ -53,6 +53,17 @@ void main() {
       findsOneWidget,
     );
     expect(tester.widget<DigitButton>(digit(5)).completed, isFalse);
+
+    // Besides the check mark, the shape changes: outline instead of fill.
+    Material surfaceOf(Finder button) => tester.widget<Material>(
+      find.descendant(of: button, matching: find.byType(Material)).first,
+    );
+    BorderSide sideOf(Finder button) =>
+        (surfaceOf(button).shape! as OutlinedBorder).side;
+    expect(surfaceOf(digit(4)).color, Colors.transparent);
+    expect(sideOf(digit(4)).style, BorderStyle.solid);
+    expect(surfaceOf(digit(5)).color, isNot(Colors.transparent));
+    expect(sideOf(digit(5)), BorderSide.none);
   });
 
   group('layout', () {

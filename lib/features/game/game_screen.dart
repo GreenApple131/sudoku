@@ -142,8 +142,14 @@ class _GameViewState extends State<_GameView> {
           children: [
             Expanded(
               child: Padding(
-                padding: const EdgeInsets.all(8),
-                child: Center(child: Board(showErrors: showErrors)),
+                padding: const EdgeInsets.fromLTRB(8, 8, 8, 16),
+                // The board sits right above the controls, so the thumb
+                // travels less between a cell and a digit; spare height on
+                // tall screens goes above it.
+                child: Align(
+                  alignment: Alignment.bottomCenter,
+                  child: Board(showErrors: showErrors),
+                ),
               ),
             ),
             const Padding(

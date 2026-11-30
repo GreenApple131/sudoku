@@ -58,7 +58,8 @@ class NumberPad extends StatelessWidget {
   }
 }
 
-/// A digit button; a [completed] digit is dimmed and gets a check mark.
+/// A digit button. A [completed] digit loses its fill, keeping an outline,
+/// and gets a check mark, so the state is not shown by color alone.
 class DigitButton extends StatelessWidget {
   const DigitButton({
     required this.digit,
@@ -74,23 +75,22 @@ class DigitButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
-    final faded = scheme.onSurface.withValues(alpha: 0.45);
     return FilledButton.tonal(
       onPressed: onPressed,
       style: FilledButton.styleFrom(
         minimumSize: Size.zero,
         padding: EdgeInsets.zero,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+        backgroundColor: completed ? Colors.transparent : null,
+        foregroundColor: completed ? scheme.onSurfaceVariant : null,
+        side: completed ? BorderSide(color: scheme.outlineVariant) : null,
       ),
       child: completed
           ? Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                Text(
-                  '$digit',
-                  style: TextStyle(fontSize: 22, height: 1, color: faded),
-                ),
-                Icon(Icons.check, size: 16, color: faded),
+                Text('$digit', style: const TextStyle(fontSize: 22, height: 1)),
+                const Icon(Icons.check, size: 16),
               ],
             )
           : Text('$digit', style: const TextStyle(fontSize: 26, height: 1)),
