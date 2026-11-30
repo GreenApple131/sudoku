@@ -6,15 +6,36 @@ import 'package:google_mobile_ads/google_mobile_ads.dart';
 import 'package:sudoku/services/ads/ad_service.dart';
 import 'package:sudoku/services/ads/ad_unit_ids.dart';
 
+/// The SDK calls that decide when ads may start; tests replace them.
+abstract interface class AdsSdk {
+  /// Updates the consent information; completes with whether it succeeded.
+  Future<bool> requestConsentInfoUpdate();
+
+  /// Whether consent allows requesting ads. Always `false` before the first
+  /// [requestConsentInfoUpdate].
+  Future<bool> canRequestAds();
+
+  /// Shows the consent form if the user has to answer it.
+  Future<void> loadAndShowConsentFormIfRequired();
+
+  /// Whether the user must be able to change their consent later.
+  Future<bool> isPrivacyOptionsRequired();
+
+  Future<void> showPrivacyOptionsForm();
+
+  /// Starts the Mobile Ads SDK.
+  Future<void> initialize();
+
+  /// The large anchored adaptive banner size for a screen [width] dp wide.
+  Future<AdSize?> bannerSize(int width);
+}
+
 /// Ads from Google AdMob, with consent gathered by Google's User Messaging
 /// Platform (UMP).
 class GoogleAdService extends AdService {
-  /// A hashed device ID that the UMP SDK logs on its first request. Building
-  /// with `--dart-define=CONSENT_TEST_DEVICE=<id>` shows the consent form on
-  /// that device as if it were in the EEA. Ignored in release builds.
-  static const String _consentTestDevice = String.fromEnvironment(
-    'CONSENT_TEST_DEVICE',
-  );
+  GoogleAdService({this._sdk = const GoogleAdsSdk()});
+
+  final AdsSdk _sdk;
 
   /// A loaded video older than this is replaced, as it may have expired.
   static const Duration _rewardedLifetime = Duration(hours: 1);
@@ -54,12 +75,10 @@ class GoogleAdService extends AdService {
     try {
       // Consent is updated on every launch; when the update fails, offline
       // for example, consent from an earlier launch still applies.
-      if (await _requestConsentInfoUpdate()) {
+      if (await _sdk.requestConsentInfoUpdate()) {
         // Consent from an earlier launch lets ads start before the form.
         await _initializeIfAllowed();
-        await ConsentForm.loadAndShowConsentFormIfRequired((error) {
-          if (error != null) debugPrint('Consent form: ${error.message}');
-        });
+        await _sdk.loadAndShowConsentFormIfRequired();
       }
       await _initializeIfAllowed();
       await _updatePrivacyOptionsRequired();
@@ -68,48 +87,23 @@ class GoogleAdService extends AdService {
     }
   }
 
-  /// Completes with whether the consent information was updated.
-  Future<bool> _requestConsentInfoUpdate() {
-    final done = Completer<bool>();
-    ConsentInformation.instance.requestConsentInfoUpdate(
-      ConsentRequestParameters(consentDebugSettings: _consentDebugSettings()),
-      () => done.complete(true),
-      (error) {
-        debugPrint('Consent update: ${error.message}');
-        done.complete(false);
-      },
-    );
-    return done.future;
-  }
-
-  ConsentDebugSettings? _consentDebugSettings() {
-    if (kReleaseMode || _consentTestDevice.isEmpty) return null;
-    return ConsentDebugSettings(
-      debugGeography: DebugGeography.debugGeographyEea,
-      testIdentifiers: [_consentTestDevice],
-    );
-  }
-
   /// Starts the SDK once, as soon as consent allows requesting ads.
   Future<void> _initializeIfAllowed() async {
-    if (_initialization == null &&
-        await ConsentInformation.instance.canRequestAds()) {
+    if (_initialization == null && await _sdk.canRequestAds()) {
       _initialization ??= _initialize();
     }
     await _initialization;
   }
 
   Future<void> _initialize() async {
-    await MobileAds.instance.initialize();
+    await _sdk.initialize();
     _canLoadAds = true;
     notifyListeners();
     if (_rewardedWanted) _loadRewarded().ignore();
   }
 
   Future<void> _updatePrivacyOptionsRequired() async {
-    final status = await ConsentInformation.instance
-        .getPrivacyOptionsRequirementStatus();
-    final required = status == PrivacyOptionsRequirementStatus.required;
+    final required = await _sdk.isPrivacyOptionsRequired();
     if (required == _privacyOptionsRequired) return;
     _privacyOptionsRequired = required;
     notifyListeners();
@@ -118,9 +112,7 @@ class GoogleAdService extends AdService {
   @override
   Future<void> showPrivacyOptions() async {
     try {
-      await ConsentForm.showPrivacyOptionsForm((error) {
-        if (error != null) debugPrint('Privacy options: ${error.message}');
-      });
+      await _sdk.showPrivacyOptionsForm();
       await _initializeIfAllowed();
       await _updatePrivacyOptionsRequired();
     } on Object catch (error) {
@@ -142,7 +134,7 @@ class GoogleAdService extends AdService {
     if (!_measuring.add(width)) return;
     AdSize? size;
     try {
-      size = await AdSize.getLargeAnchoredAdaptiveBannerAdSize(width);
+      size = await _sdk.bannerSize(width);
     } on Object catch (error) {
       debugPrint('Banner size: $error');
     }
@@ -253,6 +245,67 @@ class GoogleAdService extends AdService {
     }
     return closed.future;
   }
+}
+
+/// The real SDK.
+class GoogleAdsSdk implements AdsSdk {
+  const GoogleAdsSdk();
+
+  /// A hashed device ID that the UMP SDK logs on its first request. Building
+  /// with `--dart-define=CONSENT_TEST_DEVICE=<id>` shows the consent form on
+  /// that device as if it were in the EEA. Ignored in release builds.
+  static const String _consentTestDevice = String.fromEnvironment(
+    'CONSENT_TEST_DEVICE',
+  );
+
+  @override
+  Future<bool> requestConsentInfoUpdate() {
+    final done = Completer<bool>();
+    ConsentInformation.instance.requestConsentInfoUpdate(
+      ConsentRequestParameters(consentDebugSettings: _debugSettings()),
+      () => done.complete(true),
+      (error) {
+        debugPrint('Consent update: ${error.message}');
+        done.complete(false);
+      },
+    );
+    return done.future;
+  }
+
+  ConsentDebugSettings? _debugSettings() {
+    if (kReleaseMode || _consentTestDevice.isEmpty) return null;
+    return ConsentDebugSettings(
+      debugGeography: DebugGeography.debugGeographyEea,
+      testIdentifiers: [_consentTestDevice],
+    );
+  }
+
+  @override
+  Future<bool> canRequestAds() => ConsentInformation.instance.canRequestAds();
+
+  @override
+  Future<void> loadAndShowConsentFormIfRequired() =>
+      ConsentForm.loadAndShowConsentFormIfRequired((error) {
+        if (error != null) debugPrint('Consent form: ${error.message}');
+      });
+
+  @override
+  Future<bool> isPrivacyOptionsRequired() async =>
+      await ConsentInformation.instance.getPrivacyOptionsRequirementStatus() ==
+      PrivacyOptionsRequirementStatus.required;
+
+  @override
+  Future<void> showPrivacyOptionsForm() =>
+      ConsentForm.showPrivacyOptionsForm((error) {
+        if (error != null) debugPrint('Privacy options: ${error.message}');
+      });
+
+  @override
+  Future<void> initialize() => MobileAds.instance.initialize();
+
+  @override
+  Future<AdSize?> bannerSize(int width) =>
+      AdSize.getLargeAnchoredAdaptiveBannerAdSize(width);
 }
 
 /// An anchored adaptive banner, requested once ads are allowed and its size

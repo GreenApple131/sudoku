@@ -337,6 +337,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'none'**
   String get statsNoValue;
+
+  /// Settings item that opens Google's form for changing consent to personalised ads; shown only where the law requires it.
+  ///
+  /// In en, this message translates to:
+  /// **'Privacy options'**
+  String get settingsPrivacyOptions;
+
+  /// Explanation under the privacy options item.
+  ///
+  /// In en, this message translates to:
+  /// **'How ads may use your data'**
+  String get settingsPrivacyOptionsDescription;
 }
 
 class _AppLocalizationsDelegate

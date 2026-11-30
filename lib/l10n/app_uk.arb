@@ -39,5 +39,7 @@
   "digitCompleted": "{digit}, усі розставлено",
   "hintsLeft": "Залишилося підказок: {count}",
   "playTime": "Час: {time}",
-  "statsNoValue": "немає"
+  "statsNoValue": "немає",
+  "settingsPrivacyOptions": "Параметри конфіденційності",
+  "settingsPrivacyOptionsDescription": "Як реклама може використовувати ваші дані"
 }

@@ -12,6 +12,7 @@ import 'package:sudoku/features/game/widgets/board.dart';
 import 'package:sudoku/features/stats/stats_store.dart';
 import 'package:sudoku/services/key_value_store.dart';
 
+import 'helpers/fake_ads.dart';
 import 'helpers/guidelines.dart';
 import 'helpers/pump_app.dart';
 import 'helpers/pump_game.dart';
@@ -112,8 +113,17 @@ void main() {
       });
 
       testWidgets('settings', (tester) async {
-        await pumpApp(tester, brightness: brightness);
+        await pumpApp(
+          tester,
+          brightness: brightness,
+          ads: FakeAdService(privacyOptionsRequired: true),
+        );
         await tapAndSettle(tester, find.text('Settings'));
+        await expectGuidelines(tester);
+        // The ad privacy options at the end of the list.
+        await tester.drag(find.byType(ListView), const Offset(0, -2000));
+        await tester.pumpAndSettle();
+        expect(byKey('privacy-options'), findsOneWidget);
         await expectGuidelines(tester);
       });
     });

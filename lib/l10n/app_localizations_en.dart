@@ -140,4 +140,10 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get statsNoValue => 'none';
+
+  @override
+  String get settingsPrivacyOptions => 'Privacy options';
+
+  @override
+  String get settingsPrivacyOptionsDescription => 'How ads may use your data';
 }

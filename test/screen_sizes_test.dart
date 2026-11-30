@@ -12,6 +12,7 @@ import 'package:sudoku/features/stats/stats_store.dart';
 import 'package:sudoku/services/key_value_store.dart';
 import 'package:sudoku/theme/app_theme.dart';
 
+import 'helpers/fake_ads.dart';
 import 'helpers/pump_app.dart';
 import 'helpers/pump_game.dart';
 import 'helpers/puzzles.dart';
@@ -102,7 +103,8 @@ void main() {
           Difficulty.expert,
           const Duration(hours: 1, minutes: 2, seconds: 3),
         );
-        await pumpApp(tester, store: store);
+        final ads = FakeAdService(privacyOptionsRequired: true);
+        await pumpApp(tester, store: store, ads: ads);
 
         await tapVisible(tester, find.text('New game'));
         await tapVisible(tester, find.text('Expert'));
@@ -124,6 +126,8 @@ void main() {
 
         await tapVisible(tester, find.text('Settings'));
         await tapVisible(tester, byKey('show-errors'));
+        await tapVisible(tester, byKey('privacy-options'));
+        expect(ads.privacyOptionsShown, 1);
         await tester.tap(find.byType(BackButton));
         await tester.pumpAndSettle();
       });

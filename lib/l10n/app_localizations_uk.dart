@@ -141,4 +141,11 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get statsNoValue => 'немає';
+
+  @override
+  String get settingsPrivacyOptions => 'Параметри конфіденційності';
+
+  @override
+  String get settingsPrivacyOptionsDescription =>
+      'Як реклама може використовувати ваші дані';
 }

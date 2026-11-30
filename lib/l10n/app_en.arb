@@ -199,5 +199,13 @@
   "statsNoValue": "none",
   "@statsNoValue": {
     "description": "Screen reader: a statistic with no value yet, shown as a dash."
+  },
+  "settingsPrivacyOptions": "Privacy options",
+  "@settingsPrivacyOptions": {
+    "description": "Settings item that opens Google's form for changing consent to personalised ads; shown only where the law requires it."
+  },
+  "settingsPrivacyOptionsDescription": "How ads may use your data",
+  "@settingsPrivacyOptionsDescription": {
+    "description": "Explanation under the privacy options item."
   }
 }

@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 import 'package:sudoku/features/settings/settings_controller.dart';
 import 'package:sudoku/l10n/app_localizations.dart';
+import 'package:sudoku/services/ads/ad_service.dart';
 
 class SettingsScreen extends StatelessWidget {
   const SettingsScreen({super.key});
@@ -10,6 +11,7 @@ class SettingsScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final settings = context.watch<SettingsController>();
+    final ads = context.watch<AdService>();
     return Scaffold(
       appBar: AppBar(title: Text(l10n.settings)),
       body: SafeArea(
@@ -66,6 +68,15 @@ class SettingsScreen extends StatelessWidget {
               value: settings.showErrors,
               onChanged: settings.setShowErrors,
             ),
+            // Where the law requires it, for example in the EEA, the user
+            // must be able to change their ad consent at any time.
+            if (ads.privacyOptionsRequired)
+              ListTile(
+                key: const ValueKey('privacy-options'),
+                title: Text(l10n.settingsPrivacyOptions),
+                subtitle: Text(l10n.settingsPrivacyOptionsDescription),
+                onTap: ads.showPrivacyOptions,
+              ),
           ],
         ),
       ),

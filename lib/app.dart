@@ -48,10 +48,12 @@ class _AppState extends State<_App> {
   @override
   void initState() {
     super.initState();
-    // Prepares a puzzle of every level once the first frame is shown, so the
-    // work never delays the start.
+    // Prepares a puzzle of every level and asks for ad consent once the
+    // first frame is shown, so neither delays the start.
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted) context.read<PuzzleCache>().fill().ignore();
+      if (!mounted) return;
+      context.read<PuzzleCache>().fill().ignore();
+      context.read<AdService>().start().ignore();
     });
   }
 
