@@ -221,20 +221,20 @@ void main() {
       var notified = 0;
       ads.addListener(() => notified++);
 
-      expect(ads.bannerHeight(411.4), isNull);
-      expect(ads.bannerHeight(411.9), isNull);
+      expect(ads.largeBannerHeight(411.4), isNull);
+      expect(ads.largeBannerHeight(411.9), isNull);
       await pumpEventQueue();
 
-      expect(ads.bannerHeight(411.4), 120);
+      expect(ads.largeBannerHeight(411.4), 120);
       expect(sdk.log.where((call) => call == 'bannerSize 411'), hasLength(1));
       expect(notified, 1);
     });
 
     test('is null when no banner fits', () async {
       create(FakeSdk(bannerHeight: null));
-      ads.bannerHeight(320);
+      ads.largeBannerHeight(320);
       await pumpEventQueue();
-      expect(ads.bannerHeight(320), isNull);
+      expect(ads.largeBannerHeight(320), isNull);
     });
 
     test('is measured on launch for the screen width', () async {
@@ -247,7 +247,7 @@ void main() {
       await ads.start();
 
       expect(sdk.log.first, 'bannerSize $width');
-      expect(ads.bannerHeight(width.toDouble()), 120);
+      expect(ads.largeBannerHeight(width.toDouble()), 120);
     });
   });
 }

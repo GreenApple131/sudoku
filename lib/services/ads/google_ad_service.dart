@@ -50,7 +50,7 @@ class GoogleAdService extends AdService {
   Future<void>? _initialization;
   bool _canLoadAds = false;
 
-  /// Banner sizes by screen width; `null` when no banner fits.
+  /// Large banner sizes by screen width; `null` when none fits.
   final Map<int, AdSize?> _bannerSizes = {};
   final Set<int> _measuring = {};
 
@@ -70,7 +70,7 @@ class GoogleAdService extends AdService {
     // keeps the game screen from shifting.
     final view = WidgetsBinding.instance.platformDispatcher.implicitView;
     if (view != null) {
-      bannerHeight(view.physicalSize.width / view.devicePixelRatio);
+      largeBannerHeight(view.physicalSize.width / view.devicePixelRatio);
     }
     try {
       // Consent is updated on every launch; when the update fails, offline
@@ -121,7 +121,7 @@ class GoogleAdService extends AdService {
   }
 
   @override
-  double? bannerHeight(double width) {
+  double? largeBannerHeight(double width) {
     final key = width.truncate();
     if (!_bannerSizes.containsKey(key)) {
       _measureBanner(key).ignore();
@@ -143,9 +143,14 @@ class GoogleAdService extends AdService {
   }
 
   @override
-  Widget banner(double width) {
+  Widget banner(double width, {required bool large}) {
     final key = width.truncate();
-    return _Banner(key: ValueKey(key), ads: this, width: key);
+    return _Banner(
+      key: ValueKey((key, large)),
+      ads: this,
+      width: key,
+      large: large,
+    );
   }
 
   @override
@@ -308,13 +313,20 @@ class GoogleAdsSdk implements AdsSdk {
       AdSize.getLargeAnchoredAdaptiveBannerAdSize(width);
 }
 
-/// An anchored adaptive banner, requested once ads are allowed and its size
-/// is known.
+/// A banner, requested once ads are allowed and its size is known.
 class _Banner extends StatefulWidget {
-  const _Banner({required this.ads, required this.width, super.key});
+  const _Banner({
+    required this.ads,
+    required this.width,
+    required this.large,
+    super.key,
+  });
 
   final GoogleAdService ads;
   final int width;
+
+  /// The large anchored adaptive banner rather than the standard one.
+  final bool large;
 
   @override
   State<_Banner> createState() => _BannerState();
@@ -332,7 +344,9 @@ class _BannerState extends State<_Banner> {
   }
 
   void _load() {
-    final size = widget.ads._bannerSizes[widget.width];
+    final size = widget.large
+        ? widget.ads._bannerSizes[widget.width]
+        : AdSize.banner;
     if (!widget.ads._canLoadAds || size == null) return;
     // One request per screen: a failure leaves the place empty, and the ad
     // unit refreshes a loaded banner on its own.

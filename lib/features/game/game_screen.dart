@@ -5,6 +5,7 @@ import 'package:sudoku/features/game/game_controller.dart';
 import 'package:sudoku/features/game/new_game.dart';
 import 'package:sudoku/features/game/saved_game_store.dart';
 import 'package:sudoku/features/game/widgets/action_bar.dart';
+import 'package:sudoku/features/game/widgets/ad_banner.dart';
 import 'package:sudoku/features/game/widgets/board.dart';
 import 'package:sudoku/features/game/widgets/game_timer.dart';
 import 'package:sudoku/features/game/widgets/number_pad.dart';
@@ -142,17 +143,10 @@ class _GameViewState extends State<_GameView> {
       body: SafeArea(
         child: Column(
           children: [
+            // The ad goes at the top, so that thumbs reaching for the digits
+            // never hit it.
             Expanded(
-              child: Padding(
-                padding: const EdgeInsets.fromLTRB(8, 8, 8, 16),
-                // The board sits right above the controls, so the thumb
-                // travels less between a cell and a digit; spare height on
-                // tall screens goes above it.
-                child: Align(
-                  alignment: Alignment.bottomCenter,
-                  child: Board(showErrors: showErrors),
-                ),
-              ),
+              child: BannerAboveBoard(board: Board(showErrors: showErrors)),
             ),
             // On tablets the controls stay within thumb reach of each other
             // instead of stretching across the screen.

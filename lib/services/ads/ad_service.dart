@@ -31,13 +31,18 @@ abstract class AdService extends ChangeNotifier {
   /// Shows the form where the user reviews or changes their consent.
   Future<void> showPrivacyOptions();
 
-  /// The height to reserve for a banner across a screen [width] dp wide, or
-  /// `null` while it is unknown or no banner fits.
-  double? bannerHeight(double width);
+  /// The height of the standard banner, used where the large one would
+  /// shrink the board.
+  static const double standardBannerHeight = 50;
 
-  /// A banner across a screen [width] dp wide and [bannerHeight] tall; empty
-  /// while no ad is loaded.
-  Widget banner(double width);
+  /// The height of the large anchored adaptive banner across a screen
+  /// [width] dp wide, or `null` while it is unknown or none fits.
+  double? largeBannerHeight(double width);
+
+  /// A banner across a screen [width] dp wide: the [large] one,
+  /// [largeBannerHeight] tall, or the standard one, [standardBannerHeight]
+  /// tall. Empty while no ad is loaded.
+  Widget banner(double width, {required bool large});
 
   /// Starts loading a rewarded video in the background, unless one is ready
   /// or loading, so that it is ready when the player asks for one.

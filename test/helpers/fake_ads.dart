@@ -11,7 +11,7 @@ double tallestBanner(double height) => (height * 0.2).clamp(50, 150);
 /// configured.
 class FakeAdService extends AdService {
   FakeAdService({
-    this.bannerHeightOverride,
+    this.largeBannerHeightOverride,
     this.videoReady = true,
     this.outcome = RewardOutcome.earned,
     this._privacyOptionsRequired = false,
@@ -19,8 +19,19 @@ class FakeAdService extends AdService {
 
   static const Key bannerKey = ValueKey('fake-banner');
 
-  /// The banner height; by default the tallest one for the test screen.
-  double? bannerHeightOverride;
+  /// The large banner's height; by default the tallest for the test screen.
+  double? largeBannerHeightOverride;
+
+  /// Whether the last banner shown was the large one.
+  bool? lastBannerLarge;
+
+  /// Whether a banner ad has arrived; without one the banner is empty.
+  bool get bannerLoaded => _bannerLoaded;
+  bool _bannerLoaded = true;
+  set bannerLoaded(bool value) {
+    _bannerLoaded = value;
+    notifyListeners();
+  }
 
   /// Whether [prepareRewarded] finds a video.
   bool videoReady;
@@ -60,18 +71,22 @@ class FakeAdService extends AdService {
   Future<void> showPrivacyOptions() async => privacyOptionsShown++;
 
   @override
-  double? bannerHeight(double width) {
-    if (bannerHeightOverride case final height?) return height;
+  double? largeBannerHeight(double width) {
+    if (largeBannerHeightOverride case final height?) return height;
     final view = WidgetsBinding.instance.platformDispatcher.implicitView!;
     return tallestBanner(view.physicalSize.height / view.devicePixelRatio);
   }
 
   @override
-  Widget banner(double width) => const ColoredBox(
-    key: bannerKey,
-    color: Color(0xFFBDBDBD),
-    child: SizedBox.expand(),
-  );
+  Widget banner(double width, {required bool large}) {
+    lastBannerLarge = large;
+    if (!_bannerLoaded) return const SizedBox.shrink();
+    return const ColoredBox(
+      key: bannerKey,
+      color: Color(0xFFBDBDBD),
+      child: SizedBox.expand(),
+    );
+  }
 
   @override
   void preloadRewarded() => preloads++;
