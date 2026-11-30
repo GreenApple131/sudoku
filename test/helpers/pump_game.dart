@@ -7,14 +7,17 @@ import 'package:sudoku/features/game/game_controller.dart';
 import 'package:sudoku/features/game/game_screen.dart';
 import 'package:sudoku/features/settings/settings_controller.dart';
 import 'package:sudoku/l10n/app_localizations.dart';
+import 'package:sudoku/services/ads/ad_service.dart';
 import 'package:sudoku/services/key_value_store.dart';
 import 'package:sudoku/theme/app_theme.dart';
 
+import 'fake_ads.dart';
 import 'generate.dart';
 
 /// Pumps a [GameScreen] for [puzzle] inside a localized app.
 ///
-/// [showErrors] is applied through the settings, as the user would.
+/// [showErrors] is applied through the settings, as the user would. Ads
+/// come from [ads], a [FakeAdService] by default.
 Future<void> pumpGame(
   WidgetTester tester,
   Puzzle puzzle, {
@@ -23,6 +26,7 @@ Future<void> pumpGame(
   bool showErrors = true,
   Clock? clock,
   KeyValueStore? store,
+  AdService? ads,
 }) async {
   tester.view.physicalSize = size * tester.view.devicePixelRatio;
   addTearDown(tester.view.resetPhysicalSize);
@@ -31,6 +35,7 @@ Future<void> pumpGame(
   await tester.pumpWidget(
     AppProviders(
       store: storage,
+      ads: ads ?? FakeAdService(),
       generate: generateForTests,
       child: MaterialApp(
         theme: brightness == Brightness.dark

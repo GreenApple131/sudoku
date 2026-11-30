@@ -6,24 +6,34 @@ import 'package:sudoku/features/home/home_screen.dart';
 import 'package:sudoku/features/settings/settings_controller.dart';
 import 'package:sudoku/features/stats/stats_store.dart';
 import 'package:sudoku/l10n/app_localizations.dart';
+import 'package:sudoku/services/ads/ad_service.dart';
 import 'package:sudoku/services/key_value_store.dart';
 import 'package:sudoku/theme/app_theme.dart';
 
 class SudokuApp extends StatelessWidget {
   const SudokuApp({
     required this.store,
+    required this.ads,
     this.generate = generateInBackground,
     super.key,
   });
 
   final KeyValueStore store;
 
+  /// Ads; tests replace the ad SDK.
+  final AdService ads;
+
   /// How new puzzles are made; tests replace the background isolate.
   final GeneratePuzzle generate;
 
   @override
   Widget build(BuildContext context) {
-    return AppProviders(store: store, generate: generate, child: const _App());
+    return AppProviders(
+      store: store,
+      ads: ads,
+      generate: generate,
+      child: const _App(),
+    );
   }
 }
 
@@ -72,12 +82,14 @@ class _AppState extends State<_App> {
 class AppProviders extends StatelessWidget {
   const AppProviders({
     required this.store,
+    required this.ads,
     required this.child,
     this.generate = generateInBackground,
     super.key,
   });
 
   final KeyValueStore store;
+  final AdService ads;
   final Widget child;
 
   /// How the [PuzzleCache] makes new puzzles.
@@ -88,6 +100,8 @@ class AppProviders extends StatelessWidget {
     return MultiProvider(
       providers: [
         Provider(create: (_) => PuzzleCache(generate: generate)),
+        // Created by the caller, which outlives the app.
+        ChangeNotifierProvider<AdService>.value(value: ads),
         ChangeNotifierProvider(create: (_) => SavedGameStore(store)),
         ChangeNotifierProvider(create: (_) => StatsStore(store)),
         ChangeNotifierProvider(create: (_) => SettingsController(store)),
