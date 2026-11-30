@@ -101,10 +101,9 @@ void main() {
     );
   });
 
-  testWidgets('closing the video early credits nothing and says why', (
-    tester,
-  ) async {
-    await useFreeHints(
+  testWidgets('closing the video early credits nothing, says why and lets '
+      'the player try again', (tester) async {
+    final ads = await useFreeHints(
       tester,
       ads: FakeAdService(outcome: RewardOutcome.closedEarly),
     );
@@ -114,10 +113,18 @@ void main() {
 
     expect(gameOf(tester).earnedHints, 0);
     expect(gameOf(tester).hintsUsed, Game.freeHints);
+    expect(dialog, findsOneWidget);
     expect(
       find.text('Watch the video to the end to get a hint.'),
       findsOneWidget,
     );
+
+    ads.outcome = RewardOutcome.earned;
+    await tap(tester, watch);
+
+    expect(ads.shows, 2);
+    expect(dialog, findsNothing);
+    expect(gameOf(tester).earnedHints, 1);
   });
 
   final closers = <String, Future<void> Function(WidgetTester)>{

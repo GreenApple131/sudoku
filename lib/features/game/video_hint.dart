@@ -8,37 +8,26 @@ import 'package:sudoku/services/ads/ad_service.dart';
 /// hint is credited and revealed right away.
 ///
 /// Nothing is credited when the player cancels, closes the video early or
-/// no video can be shown; the last two are explained.
+/// no video can be shown.
 Future<void> offerVideoHint(BuildContext context) async {
   final controller = context.read<GameController>();
   final ads = context.read<AdService>();
-  final messenger = ScaffoldMessenger.of(context);
-  final l10n = AppLocalizations.of(context);
-  final outcome = await showDialog<RewardOutcome>(
+  final earned = await showDialog<bool>(
     context: context,
     builder: (_) => VideoHintDialog(ads: ads),
   );
   if (!context.mounted) return;
-  switch (outcome) {
-    case RewardOutcome.earned:
-      controller.earnHint();
-    case RewardOutcome.closedEarly:
-      messenger.showSnackBar(SnackBar(content: Text(l10n.videoHintNotEarned)));
-    case RewardOutcome.unavailable:
-      messenger.showSnackBar(
-        SnackBar(content: Text(l10n.videoHintUnavailable)),
-      );
-    case null:
-      // Cancelled.
-      break;
-  }
+  if (earned ?? false) controller.earnHint();
   // Gets the next video ready in case the player wants another hint.
   if (controller.needsVideoForHint) ads.preloadRewarded();
 }
 
 /// Asks before showing the video; it plays only after the player agrees.
 ///
-/// Closes with how the video ended, or `null` when cancelled.
+/// When no video can be shown, or the player closes it early, the dialog
+/// stays open and says why, so the player can try again; a message at the
+/// bottom of the screen would cover the digits. Closes with `true` once the
+/// reward is earned.
 class VideoHintDialog extends StatefulWidget {
   const VideoHintDialog({required this.ads, super.key});
 
@@ -50,6 +39,9 @@ class VideoHintDialog extends StatefulWidget {
 
 class _VideoHintDialogState extends State<VideoHintDialog> {
   bool _loading = false;
+
+  /// How the last attempt ended without a reward, if it did.
+  RewardOutcome? _failure;
 
   /// Set as soon as the dialog starts closing, however it is closed. It
   /// stays mounted while it animates out, so `mounted` is not enough.
@@ -64,19 +56,34 @@ class _VideoHintDialogState extends State<VideoHintDialog> {
     final outcome = ready
         ? await widget.ads.showRewarded()
         : RewardOutcome.unavailable;
-    if (!_closed) navigator.pop(outcome);
+    if (_closed) return;
+    if (outcome == RewardOutcome.earned) {
+      navigator.pop(true);
+    } else {
+      setState(() {
+        _loading = false;
+        _failure = outcome;
+      });
+    }
   }
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    return PopScope<RewardOutcome>(
+    final message = switch (_failure) {
+      null => l10n.videoHintMessage,
+      RewardOutcome.closedEarly => l10n.videoHintNotEarned,
+      RewardOutcome.earned || RewardOutcome.unavailable =>
+        l10n.videoHintUnavailable,
+    };
+    return PopScope<bool>(
       onPopInvokedWithResult: (didPop, _) {
         if (didPop) _closed = true;
       },
       child: AlertDialog(
         title: Text(l10n.videoHintTitle),
-        content: Text(l10n.videoHintMessage),
+        // Read out by screen readers when it changes.
+        content: Semantics(liveRegion: true, child: Text(message)),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(context).pop(),
