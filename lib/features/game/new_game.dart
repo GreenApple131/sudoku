@@ -1,17 +1,13 @@
-import 'dart:math';
-
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 import 'package:sudoku/core/sudoku/difficulty.dart';
-import 'package:sudoku/core/sudoku/generator.dart';
 import 'package:sudoku/features/game/game.dart';
 import 'package:sudoku/features/game/game_screen.dart';
+import 'package:sudoku/features/game/puzzle_cache.dart';
 import 'package:sudoku/features/game/saved_game_store.dart';
 import 'package:sudoku/features/stats/stats_store.dart';
 import 'package:sudoku/l10n/app_localizations.dart';
 import 'package:sudoku/l10n/difficulty_label.dart';
-
-final Random _seeds = Random();
 
 /// Asks for a difficulty and opens a new game of it.
 ///
@@ -37,7 +33,9 @@ Future<void> startNewGame(BuildContext context, {bool replace = false}) async {
   );
   if (difficulty == null || !context.mounted) return;
 
-  final puzzle = Generator.generate(difficulty, seed: _seeds.nextInt(1 << 32));
+  // Usually ready at once; generated in the background otherwise.
+  final puzzle = await context.read<PuzzleCache>().take(difficulty);
+  if (!context.mounted) return;
   context.read<StatsStore>().recordStart(difficulty).ignore();
   final route = MaterialPageRoute<void>(
     builder: (_) => GameScreen(game: Game.start(puzzle)),

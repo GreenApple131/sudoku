@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
+import 'package:sudoku/features/game/puzzle_cache.dart';
 import 'package:sudoku/features/game/saved_game_store.dart';
 import 'package:sudoku/features/home/home_screen.dart';
 import 'package:sudoku/features/settings/settings_controller.dart';
@@ -9,18 +10,40 @@ import 'package:sudoku/services/key_value_store.dart';
 import 'package:sudoku/theme/app_theme.dart';
 
 class SudokuApp extends StatelessWidget {
-  const SudokuApp({required this.store, super.key});
+  const SudokuApp({
+    required this.store,
+    this.generate = generateInBackground,
+    super.key,
+  });
 
   final KeyValueStore store;
 
+  /// How new puzzles are made; tests replace the background isolate.
+  final GeneratePuzzle generate;
+
   @override
   Widget build(BuildContext context) {
-    return AppProviders(store: store, child: const _App());
+    return AppProviders(store: store, generate: generate, child: const _App());
   }
 }
 
-class _App extends StatelessWidget {
+class _App extends StatefulWidget {
   const _App();
+
+  @override
+  State<_App> createState() => _AppState();
+}
+
+class _AppState extends State<_App> {
+  @override
+  void initState() {
+    super.initState();
+    // Prepares a puzzle of every level once the first frame is shown, so the
+    // work never delays the start.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) context.read<PuzzleCache>().fill().ignore();
+    });
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -47,15 +70,24 @@ class _App extends StatelessWidget {
 
 /// App-wide state shared by all screens, persisted in [store].
 class AppProviders extends StatelessWidget {
-  const AppProviders({required this.store, required this.child, super.key});
+  const AppProviders({
+    required this.store,
+    required this.child,
+    this.generate = generateInBackground,
+    super.key,
+  });
 
   final KeyValueStore store;
   final Widget child;
+
+  /// How the [PuzzleCache] makes new puzzles.
+  final GeneratePuzzle generate;
 
   @override
   Widget build(BuildContext context) {
     return MultiProvider(
       providers: [
+        Provider(create: (_) => PuzzleCache(generate: generate)),
         ChangeNotifierProvider(create: (_) => SavedGameStore(store)),
         ChangeNotifierProvider(create: (_) => StatsStore(store)),
         ChangeNotifierProvider(create: (_) => SettingsController(store)),

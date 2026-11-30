@@ -10,6 +10,8 @@ import 'package:sudoku/l10n/app_localizations.dart';
 import 'package:sudoku/services/key_value_store.dart';
 import 'package:sudoku/theme/app_theme.dart';
 
+import 'generate.dart';
+
 /// Pumps a [GameScreen] for [puzzle] inside a localized app.
 ///
 /// [showErrors] is applied through the settings, as the user would.
@@ -29,6 +31,7 @@ Future<void> pumpGame(
   await tester.pumpWidget(
     AppProviders(
       store: storage,
+      generate: generateForTests,
       child: MaterialApp(
         theme: brightness == Brightness.dark
             ? AppTheme.dark()

@@ -15,6 +15,7 @@ import 'package:sudoku/features/stats/stats_store.dart';
 import 'package:sudoku/services/shared_preferences_store.dart';
 import 'package:sudoku/services/storage_keys.dart';
 
+import 'helpers/generate.dart';
 import 'helpers/puzzles.dart';
 
 Finder cell(int index) => find.byKey(ValueKey('cell-$index'));
@@ -57,7 +58,7 @@ Future<void> killAndRestart(WidgetTester tester) async {
   ]);
 
   final store = await SharedPreferencesStore.open();
-  await tester.pumpWidget(SudokuApp(store: store));
+  await tester.pumpWidget(SudokuApp(store: store, generate: generateForTests));
   await tester.pumpAndSettle();
 }
 
@@ -86,7 +87,9 @@ void main() {
       final store = await SharedPreferencesStore.open();
       await SavedGameStore(store)
           .save(Game.start(puzzle), const Duration(minutes: 5));
-      await tester.pumpWidget(SudokuApp(store: store));
+      await tester.pumpWidget(
+        SudokuApp(store: store, generate: generateForTests),
+      );
       await tester.pumpAndSettle();
       await tester.tap(find.text('Continue'));
       await tester.pumpAndSettle();
@@ -165,7 +168,9 @@ void main() {
     await SettingsController(store).setLanguage(AppLanguage.uk);
     await SettingsController(store).setThemeMode(ThemeMode.dark);
     await StatsStore(store).recordStart(Difficulty.hard);
-    await tester.pumpWidget(SudokuApp(store: store));
+    await tester.pumpWidget(
+      SudokuApp(store: store, generate: generateForTests),
+    );
     await tester.pumpAndSettle();
 
     await killAndRestart(tester);
